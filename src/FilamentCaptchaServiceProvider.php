@@ -18,9 +18,4 @@ class FilamentCaptchaServiceProvider extends PackageServiceProvider
             ->hasViews()
             ->hasTranslations();
     }
-
-    public function packageRegistered(): void
-    {
-        $this->app->singleton(CaptchaManager::class, fn (): CaptchaManager => new CaptchaManager());
-    }
 }
