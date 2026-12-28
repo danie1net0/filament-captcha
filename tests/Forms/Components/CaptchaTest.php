@@ -3,7 +3,12 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Ddr\FilamentCaptcha\Rules\Captcha as CaptchaRule;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\{Http, Validator};
+use Livewire\Component;
 
 test('component is required by default', function (): void {
     $component = Captcha::make('captcha');
@@ -82,6 +87,12 @@ test('can set custom driver', function (): void {
         ->and($component->getDriverView())->toBe('filament-captcha::drivers.turnstile');
 });
 
+test('validates with the captcha rule', function (): void {
+    $rules = collect(Captcha::make('captcha')->getValidationRules());
+
+    expect($rules->whereInstanceOf(CaptchaRule::class))->toHaveCount(1);
+});
+
 test('validates with the chosen driver instead of the default one', function (): void {
     Http::fake([
         'challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => false]),
@@ -97,3 +108,19 @@ test('validates with the chosen driver instead of the default one', function ():
 
     expect($validator->fails())->toBeTrue();
 });
+
+test('centers the widget in the form', function (): void {
+    $component = Captcha::make('captcha');
+
+    expect($component->getExtraFieldWrapperAttributes())->toBe(['style' => 'place-items: center']);
+});
+
+test('keeps the field hint', function (): void {
+    $livewire = new class() extends Component implements HasSchemas {
+        use InteractsWithSchemas;
+    };
+
+    $component = Captcha::make('captcha')->hint('Need help?')->container(Schema::make($livewire));
+
+    expect($component->getChildSchema(Captcha::AFTER_LABEL_SCHEMA_KEY)?->getComponents())->toHaveCount(1);
+})->skip(! class_exists(Schema::class), 'Filament 3 renders the hint without the field setup.');

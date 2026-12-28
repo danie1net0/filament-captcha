@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Drivers\RecaptchaV3Driver;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 test('returns site key from config', function (): void {
@@ -122,3 +123,58 @@ test('uses custom verify url when configured', function (): void {
 
     expect($driver->verify('valid-token'))->toBeTrue();
 });
+
+test('sends the secret, the token and the visitor ip', function (): void {
+    Http::fake();
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret']);
+
+    $driver->verify('visitor-token');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://www.google.com/recaptcha/api/siteverify'
+        && $request->data() === [
+            'secret' => 'test-secret',
+            'response' => 'visitor-token',
+            'remoteip' => '127.0.0.1',
+        ]);
+});
+
+test('fails verification when the response is not both successful and approved', function (bool $success, int $status): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => $success, 'score' => 0.9], $status),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret']);
+
+    expect($driver->verify('any-token'))->toBeFalse();
+})->with([
+    'rejected token' => [false, 200],
+    'server error' => [true, 500],
+]);
+
+test('compares the score with the minimum', function (float $score, array $config, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', ...$config]);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'equal to the default minimum' => [0.5, [], true],
+    'below the default minimum' => [0.4, [], false],
+    'below a custom minimum' => [0.6, ['score' => 0.7], false],
+]);
+
+test('treats a missing score as zero', function (float $minimumScore, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => $minimumScore]);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'minimum of zero' => [0.0, true],
+    'minimum above zero' => [0.5, false],
+]);

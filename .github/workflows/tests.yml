@@ -37,6 +37,10 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip
           coverage: none
 
+      # Sonda requires PHP 8.4+; only the coverage workflow uses it
+      - name: Remove Sonda
+        run: composer remove --dev ddr/sonda --no-interaction --no-update
+
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "filament/filament:${{ matrix.filament }}" --no-interaction --no-update
