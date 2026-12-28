@@ -1,3 +1,16 @@
+# [1.2.0](https://github.com/danie1net0/filament-captcha/compare/v1.1.2...v1.2.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* **tooling:** repair Rector and merge detection in pre-commit ([926a124](https://github.com/danie1net0/filament-captcha/commit/926a1246d6cc379ebd277855401b5bbd506d9f9e))
+
+
+### Features
+
+* **deps:** require PHP 8.3 ([ce72cf8](https://github.com/danie1net0/filament-captcha/commit/ce72cf8713a9e41ada9ebc602fdf52477cfce14d))
+* **deps:** support PHP 8.5 and 8.6 and drop Laravel 11 ([bb471f3](https://github.com/danie1net0/filament-captcha/commit/bb471f32393ab7b1be51af2157258d521e9bbba8))
+
 ## [1.1.2](https://github.com/danie1net0/filament-captcha/compare/v1.1.1...v1.1.2) (2026-03-30)
 
 
