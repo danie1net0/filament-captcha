@@ -19,7 +19,7 @@ Multi-provider captcha integration for Filament forms, supporting hCaptcha, reCA
 
 ## Requirements
 
-- PHP ^8.2
+- PHP ^8.3
 - Laravel 12 or 13
 - Filament 3, 4 or 5
 

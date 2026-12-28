@@ -13,15 +13,12 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.2, 8.3, 8.4, 8.5, 8.6]
+        php: [8.3, 8.4, 8.5, 8.6]
         laravel: [12.*, 13.*]
         filament: [3.*, 4.*, 5.*]
         exclude:
           # Filament 3 does not support Laravel 13
           - filament: 3.*
-            laravel: 13.*
-          # Laravel 13 requires PHP 8.3+
-          - php: 8.2
             laravel: 13.*
           # Pest 5, the first to support PHP 8.6, requires Laravel 13
           - php: 8.6
