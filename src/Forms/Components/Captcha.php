@@ -25,7 +25,7 @@ class Captcha extends Field
 
         $this->required(fn (): bool => $this->getSiteKey() !== null);
 
-        $this->rules([new CaptchaRule($this->driver)]);
+        $this->rules([fn (): CaptchaRule => new CaptchaRule($this->driver)]);
 
         $this->extraFieldWrapperAttributes(['style' => 'place-items: center']);
     }

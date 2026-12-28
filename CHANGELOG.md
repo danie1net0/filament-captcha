@@ -1,3 +1,10 @@
+## [1.1.3](https://github.com/danie1net0/filament-captcha/compare/v1.1.2...v1.1.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **captcha:** validate with the driver chosen in the field
+
 ## [1.1.2](https://github.com/danie1net0/filament-captcha/compare/v1.1.1...v1.1.2) (2026-03-30)
 
 
