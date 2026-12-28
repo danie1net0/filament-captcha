@@ -2,15 +2,12 @@
 . "$(dirname "$0")/common.sh"
 
 # Check if it's a merge
-git merge HEAD &> /dev/null
-IS_MERGE_PROCESS=$?
-
-if [ $IS_MERGE_PROCESS -ne 0 ]; then
+if git rev-parse --quiet --verify MERGE_HEAD > /dev/null; then
     exit 0
 fi
 
 # Get staged files
-STAGED_FILES=$(git diff --cached --name-only)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=d)
 
 # Abort execution if staging area is clean
 if [ -z "$STAGED_FILES" ]; then

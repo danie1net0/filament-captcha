@@ -17,9 +17,7 @@ class CaptchaManager
     {
         $name ??= $this->getDefaultDriver();
 
-        if (! isset($this->drivers[$name])) {
-            $this->drivers[$name] = $this->createDriver($name);
-        }
+        $this->drivers[$name] ??= $this->createDriver($name);
 
         return $this->drivers[$name];
     }
