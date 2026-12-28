@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Illuminate\Support\Facades\{Http, Validator};
 
 test('component is required by default', function (): void {
     $component = Captcha::make('captcha');
@@ -79,4 +80,20 @@ test('can set custom driver', function (): void {
 
     expect($component->getSiteKey())->toBe('turnstile-site-key')
         ->and($component->getDriverView())->toBe('filament-captcha::drivers.turnstile');
+});
+
+test('validates with the chosen driver instead of the default one', function (): void {
+    Http::fake([
+        'challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => false]),
+    ]);
+
+    config()->set('captcha.hcaptcha.sitekey');
+    config()->set('captcha.turnstile.sitekey', 'turnstile-site-key');
+    config()->set('captcha.turnstile.secret', 'turnstile-secret');
+
+    $component = Captcha::make('captcha')->driver('turnstile');
+
+    $validator = Validator::make(['captcha' => 'forged-token'], ['captcha' => $component->getValidationRules()]);
+
+    expect($validator->fails())->toBeTrue();
 });
