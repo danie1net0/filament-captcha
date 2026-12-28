@@ -6,6 +6,8 @@
 [![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/danie1net0/filament-captcha/code-style.yml?branch=master&label=code%20style&style=flat-square)](https://github.com/danie1net0/filament-captcha/actions?query=workflow%3A"code-style"+branch%3Amaster)
 [![License](https://img.shields.io/github/license/danie1net0/filament-captcha.svg?style=flat-square)](https://github.com/danie1net0/filament-captcha/blob/master/LICENSE)
 
+**Languages:** English | [Português](README.pt-BR.md)
+
 Multi-provider captcha integration for Filament forms, supporting hCaptcha, reCAPTCHA v2, reCAPTCHA v3, and Cloudflare Turnstile.
 
 ## Features
@@ -20,7 +22,7 @@ Multi-provider captcha integration for Filament forms, supporting hCaptcha, reCA
 ## Requirements
 
 - PHP ^8.3
-- Laravel 12 or 13
+- Laravel 12.21+ or 13
 - Filament 3, 4 or 5
 
 ## Installation
@@ -32,7 +34,7 @@ composer require ddr/filament-captcha
 Publish the configuration file (optional):
 
 ```bash
-php artisan vendor:publish --tag="captcha-config"
+php artisan vendor:publish --tag="filament-captcha-config"
 ```
 
 ## Configuration
@@ -169,7 +171,7 @@ You can publish and customize the package's configuration, views, and translatio
 
 ```bash
 # Publish configuration file
-php artisan vendor:publish --tag="captcha-config"
+php artisan vendor:publish --tag="filament-captcha-config"
 
 # Publish views
 php artisan vendor:publish --tag="filament-captcha-views"
@@ -208,9 +210,11 @@ composer test          # Run tests
 composer lint          # Check code style
 composer lint:fix      # Fix code style
 composer analyse       # Run static analysis
+composer test:coverage # Check line and branch coverage (PHP 8.4+)
+composer test:mutation # Run mutation tests (needs PCOV or Xdebug)
 composer check         # Run all checks
 ```
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+The MIT License (MIT). Please see [License File](LICENSE) for more information.

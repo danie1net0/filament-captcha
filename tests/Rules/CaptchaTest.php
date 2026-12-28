@@ -131,3 +131,17 @@ test('works with turnstile driver', function (): void {
 
     expect($failed)->toBeFalse();
 });
+
+test('asks for the captcha instead of verifying an empty value', function (): void {
+    Http::fake();
+
+    $message = null;
+
+    (new Captcha())->validate('captcha', '', function (string $failure) use (&$message): void {
+        $message = $failure;
+    });
+
+    expect($message)->toBe('Please complete the captcha.');
+
+    Http::assertNothingSent();
+});

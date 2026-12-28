@@ -4,16 +4,18 @@
   x-data="{
     response: $wire.$entangle('{{ $getStatePath() }}'),
     init() {
-      if (typeof turnstile === 'undefined') {
-        const script = document.createElement('script')
-        script.src = '{{ $getScriptUrl() }}'
-        script.async = true
-        script.defer = true
-        script.onload = () => this.renderCaptcha()
-        document.head.appendChild(script)
-      } else {
+      if (typeof turnstile !== 'undefined') {
         this.renderCaptcha()
+
+        return
       }
+
+      const script = document.createElement('script')
+      script.src = '{{ $getScriptUrl() }}'
+      script.async = true
+      script.defer = true
+      script.onload = () => this.renderCaptcha()
+      document.head.appendChild(script)
     },
     renderCaptcha() {
       turnstile.render(this.$refs.captcha, {

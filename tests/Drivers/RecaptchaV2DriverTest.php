@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Drivers\RecaptchaV2Driver;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 test('returns site key from config', function (): void {
@@ -76,4 +77,19 @@ test('uses custom verify url when configured', function (): void {
     ]);
 
     expect($driver->verify('valid-token'))->toBeTrue();
+});
+
+test('sends the secret, the token and the visitor ip', function (): void {
+    Http::fake();
+
+    $driver = new RecaptchaV2Driver(['secret' => 'test-secret']);
+
+    $driver->verify('visitor-token');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://www.google.com/recaptcha/api/siteverify'
+        && $request->data() === [
+            'secret' => 'test-secret',
+            'response' => 'visitor-token',
+            'remoteip' => '127.0.0.1',
+        ]);
 });

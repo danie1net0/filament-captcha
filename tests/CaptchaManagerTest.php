@@ -46,6 +46,10 @@ test('caches driver instances', function (): void {
     expect($driver1)->toBe($driver2);
 });
 
+test('is shared by the container', function (): void {
+    expect(resolve(CaptchaManager::class))->toBe(resolve(CaptchaManager::class));
+});
+
 test('throws exception for unsupported driver', function (): void {
     $manager = new CaptchaManager();
 

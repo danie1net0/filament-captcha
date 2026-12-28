@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Drivers\TurnstileDriver;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 test('returns site key from config', function (): void {
@@ -76,4 +77,19 @@ test('uses custom verify url when configured', function (): void {
     ]);
 
     expect($driver->verify('valid-token'))->toBeTrue();
+});
+
+test('sends the secret, the token and the visitor ip', function (): void {
+    Http::fake();
+
+    $driver = new TurnstileDriver(['secret' => 'test-secret']);
+
+    $driver->verify('visitor-token');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+        && $request->data() === [
+            'secret' => 'test-secret',
+            'response' => 'visitor-token',
+            'remoteip' => '127.0.0.1',
+        ]);
 });

@@ -6,8 +6,10 @@ namespace Ddr\FilamentCaptcha;
 
 use Ddr\FilamentCaptcha\Drivers\CaptchaDriver;
 use Ddr\FilamentCaptcha\Drivers\{HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
+use Illuminate\Container\Attributes\Singleton;
 use InvalidArgumentException;
 
+#[Singleton]
 class CaptchaManager
 {
     /** @var array<string, CaptchaDriver> */
