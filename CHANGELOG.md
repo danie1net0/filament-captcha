@@ -1,3 +1,10 @@
+## [1.2.2](https://github.com/danie1net0/filament-captcha/compare/v1.2.1...v1.2.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* correct the author contact and restore the copyright line ([c58c174](https://github.com/danie1net0/filament-captcha/commit/c58c17487bcfb424efb91e6e1da467fcc352b573))
+
 ## [1.2.1](https://github.com/danie1net0/filament-captcha/compare/v1.2.0...v1.2.1) (2026-12-28)
 
 
