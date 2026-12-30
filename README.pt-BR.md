@@ -254,7 +254,7 @@ Depois, escolha o driver com `CAPTCHA_DRIVER=acme` ou `->driver('acme')`. A view
 | ---------------- | ------------ | ------------------ | ------------------ | ------------ |
 | Foco em privacidade | ✅           | ❌                 | ❌                 | ✅           |
 | Interação do usuário | ✅ Caixa de seleção  | ✅ Caixa de seleção        | ❌ Invisível       | ⚡ Inteligente     |
-| Por pontuação    | ❌           | ❌                 | ✅                 | ✅           |
+| Por pontuação    | ❌           | ❌                 | ✅                 | ❌           |
 | Plano gratuito   | ✅ Ilimitado | ✅ 1M/mês        | ✅ 1M/mês        | ✅ Ilimitado |
 | Conforme o GDPR  | ✅           | ⚠️ Exige configuração | ⚠️ Exige configuração | ✅           |
 
