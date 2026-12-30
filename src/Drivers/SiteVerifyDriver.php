@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Ddr\FilamentCaptcha\Drivers;
 
-use Illuminate\Http\Client\Response;
+use Illuminate\Http\Client\{ConnectionException, Response};
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -27,7 +27,13 @@ abstract class SiteVerifyDriver extends CaptchaDriver
             return true;
         }
 
-        return $this->passes($this->requestVerification($secret, $token));
+        try {
+            return $this->passes($this->requestVerification($secret, $token));
+        } catch (ConnectionException $connectionException) {
+            report($connectionException);
+
+            return false;
+        }
     }
 
     abstract protected function defaultVerifyUrl(): string;
@@ -37,6 +43,9 @@ abstract class SiteVerifyDriver extends CaptchaDriver
         return $response->successful() && $response->json('success') === true;
     }
 
+    /**
+     * @throws ConnectionException
+     */
     private function requestVerification(string $secret, string $token): Response
     {
         /** @var string $verifyUrl */

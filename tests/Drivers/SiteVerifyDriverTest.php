@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Drivers\SiteVerifyDriver;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\{ConnectionException, Request};
+use Illuminate\Support\Facades\{Exceptions, Http};
 
 /**
  * @param array<string, mixed> $config
@@ -82,3 +82,13 @@ test('approves only a successful response that accepts the token', function (arr
     'missing result' => [[], 200, false],
     'server error' => [['success' => true], 500, false],
 ]);
+
+test('rejects the token and reports the exception when the provider is unreachable', function (): void {
+    Exceptions::fake();
+
+    Http::fake(['provider.test/siteverify' => Http::failedConnection()]);
+
+    expect(siteVerifyDriver(['secret' => 'test-secret'])->verify('any-token'))->toBeFalse();
+
+    Exceptions::assertReported(ConnectionException::class);
+});

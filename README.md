@@ -161,7 +161,7 @@ The captcha field adapts its behavior based on which credentials are configured:
 
 - **No site key configured**: the field is completely hidden and validation is skipped, allowing forms to work without any captcha setup.
 - **Site key configured, no secret key**: the widget is displayed but server-side verification is skipped. Useful for testing the UI locally.
-- **Both keys configured**: full captcha flow with server-side verification (production).
+- **Both keys configured**: full captcha flow with server-side verification (production). If the provider cannot be reached, the captcha is rejected and the exception is reported to your application's exception handler.
 
 ## Customization
 

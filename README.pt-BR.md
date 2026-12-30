@@ -161,7 +161,7 @@ O campo muda de comportamento conforme as credenciais configuradas:
 
 - **Sem site key**: o campo fica oculto e a validação é ignorada, e o formulário funciona sem configurar o captcha.
 - **Com site key e sem secret key**: o widget aparece, mas a verificação no servidor é ignorada. Útil para testar a interface localmente.
-- **Com as duas chaves**: fluxo completo, com verificação no servidor (produção).
+- **Com as duas chaves**: fluxo completo, com verificação no servidor (produção). Se o provedor não responder, o captcha é recusado e a exceção é registrada pelo tratamento de exceções da aplicação.
 
 ## Personalização
 
