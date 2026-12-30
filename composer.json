@@ -47,7 +47,7 @@
     "prepare-husky": "npx husky install",
     "prettier:fix": "npx prettier --write .",
     "test": "pest",
-    "test:coverage": "sonda test",
+    "test:coverage": "sonda test --min-lines=100 --min-branches=100",
     "test:coverage:report": "sonda test --html=coverage",
     "test:mutation": "pest --mutate --parallel --everything --covered-only --min=100",
     "lint": "pint --test",
