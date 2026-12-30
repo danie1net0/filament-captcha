@@ -1,0 +1,3 @@
+# Larastan boots this application; without the provider it cannot find the package views
+providers:
+  - Ddr\FilamentCaptcha\FilamentCaptchaServiceProvider
