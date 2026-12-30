@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ddr\FilamentCaptcha;
 
+use Closure;
 use Ddr\FilamentCaptcha\Drivers\CaptchaDriver;
 use Ddr\FilamentCaptcha\Drivers\{HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
 use Illuminate\Container\Attributes\Singleton;
@@ -15,6 +16,9 @@ class CaptchaManager
     /** @var array<string, CaptchaDriver> */
     protected array $drivers = [];
 
+    /** @var array<string, Closure(array<string, mixed>): CaptchaDriver> */
+    protected array $customCreators = [];
+
     public function driver(?string $name = null): CaptchaDriver
     {
         $name ??= $this->getDefaultDriver();
@@ -22,6 +26,21 @@ class CaptchaManager
         $this->drivers[$name] ??= $this->createDriver($name);
 
         return $this->drivers[$name];
+    }
+
+    /**
+     * Registers a driver, or replaces a built-in one. The callback receives the
+     * settings under "captcha.{name}".
+     *
+     * @param Closure(array<string, mixed>): CaptchaDriver $callback
+     */
+    public function extend(string $name, Closure $callback): static
+    {
+        $this->customCreators[$name] = $callback;
+
+        unset($this->drivers[$name]);
+
+        return $this;
     }
 
     protected function getDefaultDriver(): string
@@ -34,6 +53,10 @@ class CaptchaManager
     {
         /** @var array<string, mixed> */
         $config = config("captcha.{$name}", []);
+
+        if (isset($this->customCreators[$name])) {
+            return $this->customCreators[$name]($config);
+        }
 
         return match ($name) {
             'hcaptcha' => new HCaptchaDriver($config),

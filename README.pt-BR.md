@@ -193,6 +193,61 @@ O Laravel passa a usar as views publicadas no lugar das originais do pacote.
 
 Depois de publicar a configuração, ajuste os drivers, as URLs de verificação e as demais opções em `config/captcha.php`.
 
+### Criar um driver próprio
+
+Estenda `SiteVerifyDriver` quando o provedor seguir o mesmo protocolo de verificação dos drivers do pacote (um POST com `secret`, `response` e `remoteip`, respondido com `success`). Para outro protocolo, estenda `CaptchaDriver` e escreva o `verify()`.
+
+```php
+namespace App\Captcha;
+
+use Ddr\FilamentCaptcha\Drivers\SiteVerifyDriver;
+
+class AcmeCaptchaDriver extends SiteVerifyDriver
+{
+    public function getScriptUrl(): string
+    {
+        return 'https://captcha.example.com/api.js';
+    }
+
+    public function getView(): string
+    {
+        return 'captcha.acme';
+    }
+
+    protected function defaultVerifyUrl(): string
+    {
+        return 'https://captcha.example.com/siteverify';
+    }
+}
+```
+
+Registre o driver no método `boot()` de um service provider. A função recebe a configuração de `captcha.{nome}`:
+
+```php
+use App\Captcha\AcmeCaptchaDriver;
+use Ddr\FilamentCaptcha\CaptchaManager;
+use Ddr\FilamentCaptcha\Drivers\CaptchaDriver;
+
+public function boot(): void
+{
+    resolve(CaptchaManager::class)->extend(
+        'acme',
+        fn (array $config): CaptchaDriver => new AcmeCaptchaDriver($config),
+    );
+}
+```
+
+Acrescente a configuração ao `config/captcha.php` publicado:
+
+```php
+'acme' => [
+    'sitekey' => env('ACME_CAPTCHA_SITEKEY'),
+    'secret' => env('ACME_CAPTCHA_SECRET'),
+],
+```
+
+Depois, escolha o driver com `CAPTCHA_DRIVER=acme` ou `->driver('acme')`. A view desenha o widget e grava o token no estado do campo; use as views `resources/views/drivers/*.blade.php` do pacote como ponto de partida. Registrar um nome que já existe, como `hcaptcha`, substitui aquele driver.
+
 ## Comparação entre provedores
 
 | Característica   | hCaptcha     | reCAPTCHA v2       | reCAPTCHA v3       | Turnstile    |
