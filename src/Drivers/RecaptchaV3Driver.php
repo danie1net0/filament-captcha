@@ -6,6 +6,8 @@ namespace Ddr\FilamentCaptcha\Drivers;
 
 use Illuminate\Http\Client\Response;
 
+use function is_numeric;
+
 class RecaptchaV3Driver extends SiteVerifyDriver
 {
     public function getScriptUrl(): string
@@ -34,9 +36,21 @@ class RecaptchaV3Driver extends SiteVerifyDriver
         /** @var float $score */
         $score = $response->json('score') ?? 0;
 
-        /** @var float $minimumScore */
-        $minimumScore = $this->config['score'] ?? 0.5;
+        return $score >= $this->minimumScore();
+    }
 
-        return $score >= $minimumScore;
+    /**
+     * An empty or malformed setting falls back to the default: compared as a string,
+     * it would approve any score.
+     */
+    private function minimumScore(): float
+    {
+        $minimumScore = $this->config['score'] ?? null;
+
+        if (! is_numeric($minimumScore)) {
+            return 0.5;
+        }
+
+        return (float) $minimumScore;
     }
 }

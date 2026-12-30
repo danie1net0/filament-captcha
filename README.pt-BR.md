@@ -72,7 +72,7 @@ RECAPTCHA_V3_SCORE=0.5
 
 Obtenha as chaves no [console do Google reCAPTCHA](https://www.google.com/recaptcha/admin).
 
-`RECAPTCHA_V3_SCORE` define a pontuação mínima para passar na validação (de 0.0 a 1.0; padrão: 0.5).
+`RECAPTCHA_V3_SCORE` define a pontuação mínima para passar na validação (de 0.0 a 1.0; padrão: 0.5). Um valor vazio ou não numérico é substituído pelo padrão.
 
 ### Cloudflare Turnstile
 

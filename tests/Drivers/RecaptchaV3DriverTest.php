@@ -57,6 +57,23 @@ test('compares the score with the minimum', function (float $score, array $confi
     'below a minimum read from the environment' => [0.6, ['score' => '0.7'], false],
 ]);
 
+test('uses the default minimum when the configured one is not a number', function (mixed $minimumScore, float $score, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => $minimumScore]);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'empty' => [''],
+    'null' => [null],
+    'decimal comma' => ['0,7'],
+])->with([
+    'equal to the default' => [0.5, true],
+    'below the default' => [0.4, false],
+]);
+
 test('treats a missing score as zero', function (float $minimumScore, bool $expected): void {
     Http::fake([
         'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
