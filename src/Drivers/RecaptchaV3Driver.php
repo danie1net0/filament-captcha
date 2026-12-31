@@ -5,47 +5,11 @@ declare(strict_types=1);
 namespace Ddr\FilamentCaptcha\Drivers;
 
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
-class RecaptchaV3Driver extends CaptchaDriver
+use function is_numeric;
+
+class RecaptchaV3Driver extends SiteVerifyDriver
 {
-    public function getSiteKey(): ?string
-    {
-        return $this->config['sitekey'] ?? null;
-    }
-
-    public function verify(string $token): bool
-    {
-        /** @var string|null $secret */
-        $secret = $this->config['secret'] ?? null;
-
-        if (! $secret) {
-            return true;
-        }
-
-        /** @var string $verifyUrl */
-        $verifyUrl = $this->config['verify_url'] ?? 'https://www.google.com/recaptcha/api/siteverify';
-
-        /** @var Response $response */
-        $response = Http::asForm()->post($verifyUrl, [
-            'secret' => $secret,
-            'response' => $token,
-            'remoteip' => request()->ip(),
-        ]);
-
-        if (! $response->successful() || $response->json('success') !== true) {
-            return false;
-        }
-
-        /** @var float $score */
-        $score = $response->json('score') ?? 0;
-
-        /** @var float $minimumScore */
-        $minimumScore = $this->config['score'] ?? 0.5;
-
-        return $score >= $minimumScore;
-    }
-
     public function getScriptUrl(): string
     {
         $siteKey = $this->getSiteKey();
@@ -56,5 +20,37 @@ class RecaptchaV3Driver extends CaptchaDriver
     public function getView(): string
     {
         return 'filament-captcha::drivers.recaptcha-v3';
+    }
+
+    protected function defaultVerifyUrl(): string
+    {
+        return 'https://www.google.com/recaptcha/api/siteverify';
+    }
+
+    protected function passes(Response $response): bool
+    {
+        if (! parent::passes($response)) {
+            return false;
+        }
+
+        /** @var float $score */
+        $score = $response->json('score') ?? 0;
+
+        return $score >= $this->minimumScore();
+    }
+
+    /**
+     * An empty or malformed setting falls back to the default: compared as a string,
+     * it would approve any score.
+     */
+    private function minimumScore(): float
+    {
+        $minimumScore = $this->config['score'] ?? null;
+
+        if (! is_numeric($minimumScore)) {
+            return 0.5;
+        }
+
+        return (float) $minimumScore;
     }
 }

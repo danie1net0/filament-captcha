@@ -72,7 +72,7 @@ RECAPTCHA_V3_SCORE=0.5
 
 Get your keys at [Google reCAPTCHA Admin Console](https://www.google.com/recaptcha/admin).
 
-The `RECAPTCHA_V3_SCORE` determines the minimum score required to pass validation (0.0 - 1.0, default: 0.5).
+The `RECAPTCHA_V3_SCORE` determines the minimum score required to pass validation (0.0 - 1.0, default: 0.5). An empty or non-numeric value falls back to the default.
 
 ### Cloudflare Turnstile
 
@@ -161,7 +161,7 @@ The captcha field adapts its behavior based on which credentials are configured:
 
 - **No site key configured**: the field is completely hidden and validation is skipped, allowing forms to work without any captcha setup.
 - **Site key configured, no secret key**: the widget is displayed but server-side verification is skipped. Useful for testing the UI locally.
-- **Both keys configured**: full captcha flow with server-side verification (production).
+- **Both keys configured**: full captcha flow with server-side verification (production). If the provider cannot be reached, the captcha is rejected and the exception is reported to your application's exception handler.
 
 ## Customization
 
@@ -193,13 +193,68 @@ Laravel will automatically use your published views instead of the package defau
 
 After publishing the config file, you can customize driver settings, verify URLs, and other options in `config/captcha.php`.
 
+### Custom Drivers
+
+Extend `SiteVerifyDriver` when the provider follows the same verification protocol as the built-in ones (a POST with `secret`, `response` and `remoteip`, answered with `success`). For any other protocol, extend `CaptchaDriver` and write `verify()` yourself.
+
+```php
+namespace App\Captcha;
+
+use Ddr\FilamentCaptcha\Drivers\SiteVerifyDriver;
+
+class AcmeCaptchaDriver extends SiteVerifyDriver
+{
+    public function getScriptUrl(): string
+    {
+        return 'https://captcha.example.com/api.js';
+    }
+
+    public function getView(): string
+    {
+        return 'captcha.acme';
+    }
+
+    protected function defaultVerifyUrl(): string
+    {
+        return 'https://captcha.example.com/siteverify';
+    }
+}
+```
+
+Register it in the `boot()` method of a service provider. The callback receives the settings under `captcha.{name}`:
+
+```php
+use App\Captcha\AcmeCaptchaDriver;
+use Ddr\FilamentCaptcha\CaptchaManager;
+use Ddr\FilamentCaptcha\Drivers\CaptchaDriver;
+
+public function boot(): void
+{
+    resolve(CaptchaManager::class)->extend(
+        'acme',
+        fn (array $config): CaptchaDriver => new AcmeCaptchaDriver($config),
+    );
+}
+```
+
+Add the settings to the published `config/captcha.php`:
+
+```php
+'acme' => [
+    'sitekey' => env('ACME_CAPTCHA_SITEKEY'),
+    'secret' => env('ACME_CAPTCHA_SECRET'),
+],
+```
+
+Then select it with `CAPTCHA_DRIVER=acme` or `->driver('acme')`. The view renders the widget and writes the token to the field state; use the package's `resources/views/drivers/*.blade.php` as a starting point. Registering a built-in name, such as `hcaptcha`, replaces that driver.
+
 ## Provider Comparison
 
 | Feature          | hCaptcha     | reCAPTCHA v2       | reCAPTCHA v3       | Turnstile    |
 | ---------------- | ------------ | ------------------ | ------------------ | ------------ |
 | Privacy-focused  | ✅           | ❌                 | ❌                 | ✅           |
 | User interaction | ✅ Checkbox  | ✅ Checkbox        | ❌ Invisible       | ⚡ Smart     |
-| Score-based      | ❌           | ❌                 | ✅                 | ✅           |
+| Score-based      | ❌           | ❌                 | ✅                 | ❌           |
 | Free tier        | ✅ Unlimited | ✅ 1M/month        | ✅ 1M/month        | ✅ Unlimited |
 | GDPR compliant   | ✅           | ⚠️ Requires config | ⚠️ Requires config | ✅           |
 

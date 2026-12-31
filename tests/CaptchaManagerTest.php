@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\CaptchaManager;
-use Ddr\FilamentCaptcha\Drivers\{HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
+use Ddr\FilamentCaptcha\Drivers\{CaptchaDriver, HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
 
 test('returns default driver when no name is provided', function (): void {
     config()->set('captcha.driver', 'hcaptcha');
@@ -55,3 +55,35 @@ test('throws exception for unsupported driver', function (): void {
 
     $manager->driver('invalid-driver');
 })->throws(InvalidArgumentException::class, 'Driver [invalid-driver] is not supported.');
+
+test('creates a registered driver with its own settings', function (): void {
+    config()->set('captcha.custom', ['sitekey' => 'custom-site-key']);
+
+    $manager = new CaptchaManager();
+
+    $manager->extend('custom', fn (array $config): CaptchaDriver => new TurnstileDriver($config));
+
+    expect($manager->driver('custom'))
+        ->toBeInstanceOf(TurnstileDriver::class)
+        ->getSiteKey()->toBe('custom-site-key');
+});
+
+test('uses a registered driver as the default', function (): void {
+    config()->set('captcha.driver', 'custom');
+
+    $driver = new TurnstileDriver([]);
+
+    $manager = (new CaptchaManager())->extend('custom', fn (): CaptchaDriver => $driver);
+
+    expect($manager->driver())->toBe($driver);
+});
+
+test('replaces a built-in driver, even after it was created', function (): void {
+    $manager = new CaptchaManager();
+
+    $manager->driver('hcaptcha');
+
+    $manager->extend('hcaptcha', fn (array $config): CaptchaDriver => new TurnstileDriver($config));
+
+    expect($manager->driver('hcaptcha'))->toBeInstanceOf(TurnstileDriver::class);
+});
