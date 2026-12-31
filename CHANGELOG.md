@@ -1,3 +1,16 @@
+# [1.3.0](https://github.com/danie1net0/filament-captcha/compare/v1.2.2...v1.3.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* reject low scores when the reCAPTCHA v3 minimum is not a number ([289f1b2](https://github.com/danie1net0/filament-captcha/commit/289f1b2dea247762c11e30561a19ce1ab8788c70))
+* reject the captcha when the provider is unreachable ([23136f4](https://github.com/danie1net0/filament-captcha/commit/23136f4dcb022303189688667479d8d13b9887ad))
+
+
+### Features
+
+* register custom captcha drivers ([078c6a3](https://github.com/danie1net0/filament-captcha/commit/078c6a3feb4da398c86e0ce449f21f819d7c5f5f))
+
 ## [1.2.2](https://github.com/danie1net0/filament-captcha/compare/v1.2.1...v1.2.2) (2026-12-29)
 
 
