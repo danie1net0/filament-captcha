@@ -1,3 +1,10 @@
+## [1.1.4](https://github.com/danie1net0/filament-captcha/compare/v1.1.3...v1.1.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **captcha:** reject low scores when the reCAPTCHA v3 minimum is not a number
+
 ## [1.1.3](https://github.com/danie1net0/filament-captcha/compare/v1.1.2...v1.1.3) (2026-12-28)
 
 

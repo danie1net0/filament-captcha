@@ -70,7 +70,7 @@ RECAPTCHA_V3_SCORE=0.5
 
 Get your keys at [Google reCAPTCHA Admin Console](https://www.google.com/recaptcha/admin).
 
-The `RECAPTCHA_V3_SCORE` determines the minimum score required to pass validation (0.0 - 1.0, default: 0.5).
+The `RECAPTCHA_V3_SCORE` determines the minimum score required to pass validation (0.0 - 1.0, default: 0.5). An empty or non-numeric value falls back to the default.
 
 ### Cloudflare Turnstile
 

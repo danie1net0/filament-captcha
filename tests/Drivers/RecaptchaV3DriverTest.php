@@ -87,6 +87,49 @@ test('uses custom minimum score', function (): void {
     expect($driver->verify('valid-token'))->toBeTrue();
 });
 
+test('compares the score with a minimum read from the environment', function (float $score, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => '0.7']);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'equal to the minimum' => [0.7, true],
+    'below the minimum' => [0.6, false],
+]);
+
+test('uses the default minimum when the configured one is not a number', function (mixed $minimumScore, float $score, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => $minimumScore]);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'empty' => [''],
+    'null' => [null],
+    'decimal comma' => ['0,7'],
+])->with([
+    'equal to the default' => [0.5, true],
+    'below the default' => [0.4, false],
+]);
+
+test('treats a missing score as zero', function (float $minimumScore, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => $minimumScore]);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'minimum of zero' => [0.0, true],
+    'minimum above zero' => [0.5, false],
+]);
+
 test('fails verification when api returns failure', function (): void {
     Http::fake([
         'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => false]),

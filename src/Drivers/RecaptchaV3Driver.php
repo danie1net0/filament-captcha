@@ -7,6 +7,8 @@ namespace Ddr\FilamentCaptcha\Drivers;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
+use function is_numeric;
+
 class RecaptchaV3Driver extends CaptchaDriver
 {
     public function getSiteKey(): ?string
@@ -40,10 +42,7 @@ class RecaptchaV3Driver extends CaptchaDriver
         /** @var float $score */
         $score = $response->json('score') ?? 0;
 
-        /** @var float $minimumScore */
-        $minimumScore = $this->config['score'] ?? 0.5;
-
-        return $score >= $minimumScore;
+        return $score >= $this->minimumScore();
     }
 
     public function getScriptUrl(): string
@@ -56,5 +55,20 @@ class RecaptchaV3Driver extends CaptchaDriver
     public function getView(): string
     {
         return 'filament-captcha::drivers.recaptcha-v3';
+    }
+
+    /**
+     * An empty or malformed setting falls back to the default: compared as a string,
+     * it would approve low scores.
+     */
+    private function minimumScore(): float
+    {
+        $minimumScore = $this->config['score'] ?? null;
+
+        if (! is_numeric($minimumScore)) {
+            return 0.5;
+        }
+
+        return (float) $minimumScore;
     }
 }
