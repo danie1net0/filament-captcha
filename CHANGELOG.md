@@ -1,3 +1,15 @@
+# [1.4.0](https://github.com/danie1net0/filament-captcha/compare/v1.3.0...v1.4.0) (2027-01-02)
+
+
+### Bug Fixes
+
+* **captcha:** renew spent and expired tokens and harden the verification ([d6803c0](https://github.com/danie1net0/filament-captcha/commit/d6803c007d1691b21c6ccb87752fd434cd167487))
+
+
+### Features
+
+* **captcha:** add a fake for tests and the widget appearance options ([92fceae](https://github.com/danie1net0/filament-captcha/commit/92fceae9a5790e055e83583fe79436593ba55ded))
+
 # [1.3.0](https://github.com/danie1net0/filament-captcha/compare/v1.2.2...v1.3.0) (2026-12-31)
 
 
