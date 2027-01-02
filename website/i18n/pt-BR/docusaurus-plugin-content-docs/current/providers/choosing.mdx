@@ -1,0 +1,33 @@
+---
+title: Escolher um provedor
+description: Compare hCaptcha, reCAPTCHA v2, reCAPTCHA v3 e Turnstile pelo que o visitante faz e pelos planos gratuitos.
+---
+
+# Escolher um provedor
+
+Os quatro funcionam com o mesmo campo, então você pode começar com um e trocar depois no arquivo `.env`.
+
+|                       | hCaptcha                 | reCAPTCHA v2            | reCAPTCHA v3            | Turnstile                           |
+| --------------------- | ------------------------ | ----------------------- | ----------------------- | ----------------------------------- |
+| O visitante           | Marca uma caixa          | Marca uma caixa         | Não faz nada            | Em geral, não faz nada              |
+| Desafio de imagens    | Sim                      | Sim                     | Não                     | Não                                 |
+| Resultado             | Aprova ou recusa         | Aprova ou recusa        | Nota de 0.0 a 1.0       | Aprova ou recusa                    |
+| Funciona em localhost | Com uma entrada no hosts | Se você permitir        | Se você permitir        | Se você permitir                    |
+| Chaves de teste       | Sim                      | Sim                     | Não                     | Sim                                 |
+| Plano gratuito        | Plano Basic              | 10.000 conferências/mês | 10.000 conferências/mês | Conferências ilimitadas, 20 widgets |
+
+O limite do reCAPTCHA soma a v2 e a v3, em todos os sites da organização. Os planos mudam: confira as páginas do [hCaptcha](https://www.hcaptcha.com/pricing), do [Google](https://docs.cloud.google.com/recaptcha/docs/compare-tiers) e da [Cloudflare](https://developers.cloudflare.com/turnstile/plans/) antes de decidir. Esta tabela foi conferida em janeiro de 2027.
+
+## Qual combina com o seu caso
+
+- **Você quer incomodar o mínimo:** Turnstile. A maioria dos visitantes vê uma animação curta e segue.
+- **Você quer uma verificação visível:** hCaptcha ou reCAPTCHA v2. Os dois mostram uma caixa de seleção e podem pedir um desafio de imagens.
+- **Você quer decidir pela nota:** reCAPTCHA v3. Você escolhe a nota mínima e aceita que um visitante real com nota baixa não recebe um desafio para provar que é uma pessoa.
+
+## Usar mais de um
+
+O provedor do arquivo `.env` é o padrão. Um campo pode usar outro, desde que as chaves dele também estejam configuradas:
+
+```php
+Captcha::make('captcha')->driver('turnstile'),
+```

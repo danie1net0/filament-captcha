@@ -10,6 +10,8 @@
 
 Multi-provider captcha integration for Filament forms, supporting hCaptcha, reCAPTCHA v2, reCAPTCHA v3, and Cloudflare Turnstile.
 
+📖 **[Read the documentation](https://danie1net0.github.io/filament-captcha/)**
+
 ## Features
 
 - 🔒 Multiple captcha providers (hCaptcha, reCAPTCHA v2, reCAPTCHA v3, Turnstile)
@@ -322,13 +324,14 @@ To get another token after each verification, listen to the field's event in the
 
 ## Provider Comparison
 
-| Feature          | hCaptcha     | reCAPTCHA v2       | reCAPTCHA v3       | Turnstile    |
-| ---------------- | ------------ | ------------------ | ------------------ | ------------ |
-| Privacy-focused  | ✅           | ❌                 | ❌                 | ✅           |
-| User interaction | ✅ Checkbox  | ✅ Checkbox        | ❌ Invisible       | ⚡ Smart     |
-| Score-based      | ❌           | ❌                 | ✅                 | ❌           |
-| Free tier        | ✅ Unlimited | ✅ 1M/month        | ✅ 1M/month        | ✅ Unlimited |
-| GDPR compliant   | ✅           | ⚠️ Requires config | ⚠️ Requires config | ✅           |
+| Feature          | hCaptcha   | reCAPTCHA v2        | reCAPTCHA v3        | Turnstile                    |
+| ---------------- | ---------- | ------------------- | ------------------- | ---------------------------- |
+| User interaction | Checkbox   | Checkbox            | None                | Usually none                 |
+| Image challenges | Yes        | Yes                 | No                  | No                           |
+| Score-based      | No         | No                  | Yes                 | No                           |
+| Free plan        | Basic plan | 10,000 checks/month | 10,000 checks/month | Unlimited checks, 20 widgets |
+
+The reCAPTCHA limit counts v2 and v3 together, for the whole organization. Plans change: [Choosing a provider](https://danie1net0.github.io/filament-captcha/docs/providers/choosing) links to the pages of each one.
 
 ## Testing
 

@@ -1,0 +1,160 @@
+---
+title: Login e cadastro
+description: Adicione o captcha às páginas de login e de cadastro do Filament, com autenticação em duas etapas.
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Login e cadastro
+
+Para colocar o captcha em uma página de autenticação, estenda a página do Filament e registre a sua no painel.
+
+## Login
+
+<Tabs groupId="filament">
+<TabItem value="current" label="Filament 4 e 5">
+
+```php title="app/Filament/Pages/Auth/Login.php"
+namespace App\Filament\Pages\Auth;
+
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Filament\Auth\Pages\Login as BaseLogin;
+use Filament\Schemas\Schema;
+
+class Login extends BaseLogin
+{
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            $this->getEmailFormComponent(),
+            $this->getPasswordFormComponent(),
+            $this->getRememberFormComponent(),
+            // highlight-next-line
+            Captcha::make('captcha')->hiddenLabel(),
+        ]);
+    }
+}
+```
+
+</TabItem>
+<TabItem value="v3" label="Filament 3">
+
+```php title="app/Filament/Pages/Auth/Login.php"
+namespace App\Filament\Pages\Auth;
+
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Filament\Pages\Auth\Login as BaseLogin;
+
+class Login extends BaseLogin
+{
+    protected function getForms(): array
+    {
+        $form = $this->makeForm()
+            ->schema([
+                $this->getEmailFormComponent(),
+                $this->getPasswordFormComponent(),
+                $this->getRememberFormComponent(),
+                // highlight-next-line
+                Captcha::make('captcha')->hiddenLabel(),
+            ])
+            ->statePath('data');
+
+        return ['form' => $this->form($form)];
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+Registre a página no provider do painel:
+
+```php title="app/Providers/Filament/AdminPanelProvider.php"
+use App\Filament\Pages\Auth\Login;
+
+return $panel
+    // ...
+    ->login(Login::class);
+```
+
+## Autenticação em duas etapas {/* #multi-factor-authentication */}
+
+Se o painel usa a autenticação em duas etapas do Filament 4 ou 5, esconda o captcha na segunda:
+
+```php
+Captcha::make('captcha')
+    ->hiddenLabel()
+    // highlight-next-line
+    ->hidden(fn (): bool => $this->isSubmittingMultiFactorChallenge()),
+```
+
+:::warning
+Sem esta linha, quem usa a autenticação em duas etapas não consegue entrar. O Filament valida o formulário de login de novo junto com o código, e o token já foi usado na primeira etapa.
+:::
+
+O captcha continua protegendo a senha: se o e-mail ou a senha mudam, o Filament volta para a primeira etapa e o captcha é exigido outra vez.
+
+Este método existe nas versões recentes do Filament 4 e 5. Se aparecer um erro de método indefinido, atualize o Filament.
+
+## Cadastro
+
+<Tabs groupId="filament">
+<TabItem value="current" label="Filament 4 e 5">
+
+```php title="app/Filament/Pages/Auth/Register.php"
+namespace App\Filament\Pages\Auth;
+
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Filament\Auth\Pages\Register as BaseRegister;
+use Filament\Schemas\Schema;
+
+class Register extends BaseRegister
+{
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            $this->getNameFormComponent(),
+            $this->getEmailFormComponent(),
+            $this->getPasswordFormComponent(),
+            $this->getPasswordConfirmationFormComponent(),
+            // highlight-next-line
+            Captcha::make('captcha')->hiddenLabel(),
+        ]);
+    }
+}
+```
+
+</TabItem>
+<TabItem value="v3" label="Filament 3">
+
+```php title="app/Filament/Pages/Auth/Register.php"
+namespace App\Filament\Pages\Auth;
+
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Filament\Pages\Auth\Register as BaseRegister;
+
+class Register extends BaseRegister
+{
+    protected function getForms(): array
+    {
+        $form = $this->makeForm()
+            ->schema([
+                $this->getNameFormComponent(),
+                $this->getEmailFormComponent(),
+                $this->getPasswordFormComponent(),
+                $this->getPasswordConfirmationFormComponent(),
+                // highlight-next-line
+                Captcha::make('captcha')->hiddenLabel(),
+            ])
+            ->statePath('data');
+
+        return ['form' => $this->form($form)];
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+Registre com `->registration(Register::class)`. O token não faz parte dos dados salvos, então a model de usuário não precisa mudar.

@@ -1,0 +1,58 @@
+name: Docs
+
+on:
+  push:
+    branches: [master]
+    paths: ["website/**", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: ["website/**", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+# The build runs npm ci, with the install scripts of the packages: it gets no permission to write, and the checkout
+# leaves the token out of .git/config. Only the deploy can write to Pages.
+permissions:
+  contents: read
+
+# Only master deploys (the github-pages environment admits no other branch). Its runs share one group and never
+# cancel the one in progress. Any other ref (a pull request, a dispatch from another branch), which only builds,
+# goes in a group of its own, a new run replacing the one before it: in the group of master, it would take the place
+# of a deploy of master waiting there, and then deploy nothing.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/master' && 'pages' || format('pages-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: website/build
+
+  deploy:
+    # A pull request runs on refs/pull/<number>/merge: master alone, by its ref, leaves it out too.
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

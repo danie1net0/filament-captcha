@@ -1,0 +1,55 @@
+---
+title: Views, traduções e configuração
+sidebar_label: Views e traduções
+description: Publique e altere as views, as mensagens e a configuração do pacote.
+---
+
+# Views, traduções e configuração
+
+Publique só o que você precisa mudar. O que não é publicado continua recebendo as correções do pacote.
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-config"
+```
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-views"
+```
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-translations"
+```
+
+## Mensagens
+
+O pacote tem duas mensagens, em inglês, espanhol e português. Depois de publicadas, elas ficam em `lang/vendor/filament-captcha/{locale}/messages.php`:
+
+```php title="lang/vendor/filament-captcha/pt_BR/messages.php"
+return [
+    'required' => 'Por favor, complete o captcha.',
+    'failed' => 'Verificação do captcha falhou. Tente novamente.',
+];
+```
+
+Para incluir um idioma, crie a pasta do locale com o mesmo arquivo.
+
+## Views
+
+As views vão para `resources/views/vendor/filament-captcha/`:
+
+| Arquivo                              | Conteúdo                            |
+| ------------------------------------ | ----------------------------------- |
+| `forms/components/captcha.blade.php` | O campo em volta do widget          |
+| `drivers/hcaptcha.blade.php`         | O widget do hCaptcha                |
+| `drivers/recaptcha-v2.blade.php`     | O widget do reCAPTCHA v2            |
+| `drivers/recaptcha-v3.blade.php`     | O script do reCAPTCHA v3            |
+| `drivers/turnstile.blade.php`        | O widget do Turnstile               |
+| `drivers/fake.blade.php`             | Vazia, usada pelo `Captcha::fake()` |
+
+Apague os arquivos que você não mudou, para o Laravel voltar a usar os do pacote.
+
+:::warning
+Uma view publicada não muda quando o pacote é atualizado. Depois de atualizar, compare a sua com a nova, ou o campo pode perder uma correção. Views publicadas antes da versão 1.4, por exemplo, não [renovam o token](../reference/how-it-works.mdx#token-renewal).
+:::
+
+Antes de publicar uma view para mudar tema, tamanho ou idioma, veja [Aparência](../usage/appearance.mdx): há métodos para isso.

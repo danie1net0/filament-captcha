@@ -1,0 +1,67 @@
+---
+title: Solução de problemas
+description: Causas e soluções dos problemas mais comuns com o campo de captcha.
+---
+
+# Solução de problemas
+
+## O campo não aparece
+
+O provedor em uso não tem site key. Confira se:
+
+- `CAPTCHA_DRIVER` tem o provedor cujas chaves você configurou. Sem ele, o pacote usa `hcaptcha`.
+- O nome da variável está certo: `RECAPTCHA_V2_SITEKEY` e `RECAPTCHA_V3_SITEKEY` são diferentes.
+- A configuração não está em cache com valores antigos. Rode `php artisan config:clear`.
+
+No reCAPTCHA v3, nenhum widget aparece no formulário. Procure o selo do reCAPTCHA no canto da página.
+
+## A área do widget fica vazia ou mostra um erro
+
+Abra o console do navegador. As causas mais comuns são:
+
+- **Domínio não permitido:** inclua o domínio na chave, no painel do provedor. O hCaptcha não aceita `localhost`; veja [Desenvolvimento local](./providers/hcaptcha.mdx#local-development).
+- **Chave de outro tipo:** as chaves do reCAPTCHA v2 e v3 não servem uma no lugar da outra.
+- **Content Security Policy:** a página de cada provedor lista os endereços a permitir.
+- **Extensão:** algumas extensões de privacidade bloqueiam scripts de captcha.
+
+## "Verificação do captcha falhou" em toda tentativa
+
+- **Chave secreta errada:** confira se ela é da mesma conta e do mesmo site da site key.
+- **O servidor não alcança o provedor:** procure uma exceção de conexão no seu log de erros. Se a rede é lenta, aumente `CAPTCHA_TIMEOUT`.
+- **Nota do reCAPTCHA v3:** diminua `RECAPTCHA_V3_SCORE` para testar. Se passar, a causa era a nota.
+- **Ação do reCAPTCHA v3:** se você mudou a ação em uma view publicada, defina o mesmo nome em `RECAPTCHA_V3_ACTION`.
+
+## Falha só na segunda tentativa
+
+O token não foi renovado. Views publicadas antes da versão 1.4 não fazem isso: [publique de novo](./customization/views-and-translations.mdx#views), ou apague as que você não mudou. Em uma view sua, escute o [evento de renovação](./customization/custom-drivers.mdx#4-write-the-view).
+
+## Quem usa autenticação em duas etapas não consegue entrar
+
+Esconda o captcha na segunda etapa do login. Veja [Autenticação em duas etapas](./usage/login-and-registration.mdx#multi-factor-authentication).
+
+## O log diz que o captcha está aprovando todo token
+
+Falta a chave secreta em produção. O widget aparece, mas nada é conferido. Configure a chave secreta do provedor e, se a configuração está em cache, rode `php artisan config:cache`.
+
+## Testes do reCAPTCHA falham depois de atualizar para a 1.4 {/* #recaptcha-tests-fail-after-updating-to-14 */}
+
+Testes que simulam a resposta do Google com `Http::fake()` precisam da ação na resposta:
+
+```php
+Http::fake([
+    'www.google.com/recaptcha/api/siteverify' => Http::response([
+        'success' => true,
+        'score' => 0.9,
+        // highlight-next-line
+        'action' => 'submit',
+    ]),
+]);
+```
+
+O [`Captcha::fake()`](./usage/testing.mdx) faz o mesmo sem depender da resposta do provedor.
+
+## Ainda não resolveu?
+
+Abra uma [issue no GitHub](https://github.com/danie1net0/filament-captcha/issues) com as versões do PHP, do Laravel, do Filament e do pacote, e o provedor em uso. Não inclua a chave secreta.
+
+Para relatar um problema de segurança, não abra uma issue: escreva para o autor, no endereço que está no [`composer.json`](https://github.com/danie1net0/filament-captcha/blob/master/composer.json) do pacote.

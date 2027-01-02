@@ -1,0 +1,50 @@
+---
+title: Cloudflare Turnstile
+sidebar_label: Turnstile
+description: Keys, options, test keys and security policy for Cloudflare Turnstile.
+---
+
+# Cloudflare Turnstile
+
+Turnstile checks the browser by itself. Most visitors only see the widget confirm, and a few have to click it. There are no image challenges. The site does not need to be behind Cloudflare.
+
+## Set up
+
+1. Create a widget in the [Turnstile dashboard](https://dash.cloudflare.com/?to=/:account/turnstile) and add your hostnames.
+2. Add both keys to the `.env` file:
+
+```ini title=".env"
+CAPTCHA_DRIVER=turnstile
+TURNSTILE_SITEKEY=your-site-key
+TURNSTILE_SECRET=your-secret-key
+```
+
+## Appearance
+
+```php
+Captcha::make('captcha')
+    ->theme('auto')
+    ->size('flexible')
+    ->language('pt-BR'),
+```
+
+The theme is `auto`, `light` or `dark`, and the size is `normal`, `flexible` or `compact`. The `flexible` size follows the width of the form. See the [language codes](https://developers.cloudflare.com/turnstile/reference/supported-languages/).
+
+## Test keys
+
+Cloudflare publishes keys for each situation, and they work on any domain, `localhost` included:
+
+| Site key                   | Secret key                            | Result                                  |
+| -------------------------- | ------------------------------------- | --------------------------------------- |
+| `1x00000000000000000000AA` | `1x0000000000000000000000000000000AA` | Always passes                           |
+| `2x00000000000000000000AB` | `2x0000000000000000000000000000000AA` | Always fails                            |
+| `1x00000000000000000000AA` | `3x0000000000000000000000000000000AA` | Rejected on the server, as a used token |
+| `3x00000000000000000000FF` | `1x0000000000000000000000000000000AA` | Asks for a click, then passes           |
+
+:::danger
+Test keys give no protection. Keep them out of production.
+:::
+
+## Content Security Policy
+
+If your application sends a Content Security Policy, add `https://challenges.cloudflare.com` to `script-src` and `frame-src`.

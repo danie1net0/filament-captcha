@@ -1,0 +1,130 @@
+---
+title: Primeiros passos
+description: Instale o Filament Captcha, configure as chaves do provedor e proteja um primeiro formulário.
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Primeiros passos
+
+## 1. Instale o pacote
+
+```bash
+composer require ddr/filament-captcha
+```
+
+O Laravel encontra o service provider sozinho. Não há nada para registrar no painel.
+
+## 2. Configure as chaves
+
+Crie as chaves no painel do provedor e coloque-as no arquivo `.env`. Se você ainda não escolheu um, veja [Escolher um provedor](./providers/choosing.mdx).
+
+<Tabs groupId="provider">
+<TabItem value="hcaptcha" label="hCaptcha">
+
+```ini title=".env"
+CAPTCHA_DRIVER=hcaptcha
+HCAPTCHA_SITEKEY=sua-site-key
+HCAPTCHA_SECRET=sua-secret-key
+```
+
+</TabItem>
+<TabItem value="recaptcha-v2" label="reCAPTCHA v2">
+
+```ini title=".env"
+CAPTCHA_DRIVER=recaptcha_v2
+RECAPTCHA_V2_SITEKEY=sua-site-key
+RECAPTCHA_V2_SECRET=sua-secret-key
+```
+
+</TabItem>
+<TabItem value="recaptcha-v3" label="reCAPTCHA v3">
+
+```ini title=".env"
+CAPTCHA_DRIVER=recaptcha_v3
+RECAPTCHA_V3_SITEKEY=sua-site-key
+RECAPTCHA_V3_SECRET=sua-secret-key
+RECAPTCHA_V3_SCORE=0.5
+```
+
+</TabItem>
+<TabItem value="turnstile" label="Turnstile">
+
+```ini title=".env"
+CAPTCHA_DRIVER=turnstile
+TURNSTILE_SITEKEY=sua-site-key
+TURNSTILE_SECRET=sua-secret-key
+```
+
+</TabItem>
+</Tabs>
+
+:::tip
+A página de cada provedor traz chaves de teste que funcionam sem conta, menos a do reCAPTCHA v3, que não tem.
+:::
+
+## 3. Adicione o campo
+
+<Tabs groupId="filament">
+<TabItem value="current" label="Filament 4 e 5">
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Schema;
+
+public function form(Schema $schema): Schema
+{
+    return $schema->components([
+        TextInput::make('name')->required(),
+        // highlight-next-line
+        Captcha::make('captcha'),
+    ]);
+}
+```
+
+</TabItem>
+<TabItem value="v3" label="Filament 3">
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+
+public function form(Form $form): Form
+{
+    return $form->schema([
+        TextInput::make('name')->required(),
+        // highlight-next-line
+        Captcha::make('captcha'),
+    ]);
+}
+```
+
+</TabItem>
+</Tabs>
+
+## 4. Confira se funciona
+
+1. Abra o formulário. O widget aparece, menos no reCAPTCHA v3, que não tem widget no formulário.
+2. Envie sem resolver o captcha. Com um provedor de caixa de seleção, o campo mostra "Por favor, complete o captcha."
+3. Resolva e envie de novo. O formulário é aceito.
+
+Se o campo não aparece, falta a site key. Se todo envio é recusado, veja [Solução de problemas](./troubleshooting.mdx).
+
+## Trabalhar sem chaves
+
+As chaves configuradas decidem o que o campo faz:
+
+| Chaves        | Widget    | Conferência no servidor                                       |
+| ------------- | --------- | ------------------------------------------------------------- |
+| Nenhuma       | Escondido | Nenhuma. O formulário funciona como se o campo não existisse. |
+| Só a site key | Visível   | Nenhuma. Em produção, cada envio registra um aviso no log.    |
+| Site e secret | Visível   | Todo token é conferido com o provedor.                        |
+
+Deixe as duas chaves fora do `.env` local e a sua equipe trabalha sem conta de captcha.
+
+:::warning
+Um formulário sem chaves não está protegido. Confirme que as duas estão configuradas em produção.
+:::

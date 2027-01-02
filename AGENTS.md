@@ -21,6 +21,9 @@ Filament declaradas no `composer.json`.
 
 - Código, comentários e descrições de teste em inglês.
 - `README.md` em inglês e `README.pt-BR.md` em português, atualizados na mesma mudança.
+- O site (`website/`, em Docusaurus) tem inglês em `docs/`, português em `i18n/pt-BR/` e espanhol em `i18n/es/`, os três
+  atualizados na mesma mudança. Título traduzido que recebe link de outra página leva a âncora em inglês
+  (`{/* #test-keys */}`).
 
 ## Git
 

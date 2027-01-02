@@ -1,0 +1,157 @@
+.card {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 25rem;
+  padding: 1.75rem;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--captcha-ink);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(92 58 0 / 55%);
+}
+
+.card p {
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c9c9d6;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.widget {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 4.25rem;
+  padding: 0 1rem;
+  border: 1px solid #c9c9d6;
+  border-radius: 4px;
+  background: #f7f7fa;
+}
+
+label.widget {
+  cursor: pointer;
+}
+
+.widget input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--captcha-ready);
+}
+
+.success {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--captcha-ready);
+}
+
+.success::after {
+  width: 0.4rem;
+  height: 0.75rem;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  content: "";
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.logo {
+  margin-left: auto;
+}
+
+.invisible {
+  display: flex;
+  align-items: center;
+  min-height: 4.25rem;
+  color: #56566b;
+  font-size: 0.9375rem;
+}
+
+.submit {
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--captcha-ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: #34345a;
+}
+
+.message {
+  color: #b42318;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.message:empty {
+  display: none;
+}
+
+.messageSuccess {
+  color: var(--captcha-ready);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.history {
+  padding-top: 1rem;
+  border-top: 1px dashed #c9c9d6;
+  font-size: 0.875rem;
+}
+
+.historyTitle {
+  font-weight: 600;
+}
+
+.history ol {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  color: #56566b;
+}
+
+.history code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.spent code {
+  text-decoration: line-through;
+}
+
+.history .ready {
+  color: var(--captcha-ready);
+  font-weight: 600;
+}
+
+.caption {
+  color: #56566b;
+  font-size: 0.8125rem;
+}

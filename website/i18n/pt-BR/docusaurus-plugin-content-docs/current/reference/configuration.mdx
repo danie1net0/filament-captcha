@@ -1,0 +1,87 @@
+---
+title: Configuração
+description: Todas as variáveis de ambiente e todos os métodos do Filament Captcha.
+---
+
+# Configuração
+
+## Variáveis de ambiente
+
+### Todos os provedores
+
+| Variável          | Padrão     | Descrição                                                                            |
+| ----------------- | ---------- | ------------------------------------------------------------------------------------ |
+| `CAPTCHA_DRIVER`  | `hcaptcha` | O provedor padrão: `hcaptcha`, `recaptcha_v2`, `recaptcha_v3`, `turnstile` ou um seu |
+| `CAPTCHA_TIMEOUT` | `5`        | Segundos de espera pelo provedor. Depois disso, o captcha é recusado                 |
+
+### hCaptcha
+
+| Variável              | Padrão                            | Descrição                          |
+| --------------------- | --------------------------------- | ---------------------------------- |
+| `HCAPTCHA_SITEKEY`    | Vazio                             | Chave pública, usada pelo widget   |
+| `HCAPTCHA_SECRET`     | Vazio                             | Chave secreta, usada pelo servidor |
+| `HCAPTCHA_VERIFY_URL` | `https://hcaptcha.com/siteverify` | Endereço que confere o token       |
+
+### reCAPTCHA v2
+
+| Variável               | Padrão | Descrição                          |
+| ---------------------- | ------ | ---------------------------------- |
+| `RECAPTCHA_V2_SITEKEY` | Vazio  | Chave pública, usada pelo widget   |
+| `RECAPTCHA_V2_SECRET`  | Vazio  | Chave secreta, usada pelo servidor |
+
+### reCAPTCHA v3
+
+| Variável               | Padrão   | Descrição                                                   |
+| ---------------------- | -------- | ----------------------------------------------------------- |
+| `RECAPTCHA_V3_SITEKEY` | Vazio    | Chave pública, usada pelo script                            |
+| `RECAPTCHA_V3_SECRET`  | Vazio    | Chave secreta, usada pelo servidor                          |
+| `RECAPTCHA_V3_SCORE`   | `0.5`    | Nota mínima, de 0.0 a 1.0. Um valor inválido volta para 0.5 |
+| `RECAPTCHA_V3_ACTION`  | `submit` | Nome da ação do token. Qualquer outro é recusado            |
+
+### Turnstile
+
+| Variável               | Padrão                                                      | Descrição                          |
+| ---------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| `TURNSTILE_SITEKEY`    | Vazio                                                       | Chave pública, usada pelo widget   |
+| `TURNSTILE_SECRET`     | Vazio                                                       | Chave secreta, usada pelo servidor |
+| `TURNSTILE_VERIFY_URL` | `https://challenges.cloudflare.com/turnstile/v0/siteverify` | Endereço que confere o token       |
+
+## Arquivo de configuração publicado
+
+Um `config/captcha.php` publicado antes da versão 1.4 não tem as opções `timeout` e `action`. Sem elas, valem os padrões. Para usar as variáveis acima, inclua as opções no provedor:
+
+```php title="config/captcha.php"
+'recaptcha_v3' => [
+    'sitekey' => env('RECAPTCHA_V3_SITEKEY'),
+    'secret' => env('RECAPTCHA_V3_SECRET'),
+    'verify_url' => 'https://www.google.com/recaptcha/api/siteverify',
+    'score' => env('RECAPTCHA_V3_SCORE', 0.5),
+    // highlight-start
+    'timeout' => env('CAPTCHA_TIMEOUT', 5),
+    'action' => env('RECAPTCHA_V3_ACTION', 'submit'),
+    // highlight-end
+],
+```
+
+Se a configuração está em cache, rode `php artisan config:cache` depois de mudar uma variável.
+
+## Métodos do campo
+
+| Método                                  | Descrição                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| `Captcha::make(string $name)`           | Cria o campo                                                                  |
+| `driver(string $driver)`                | Usa um provedor diferente do padrão                                           |
+| `theme(string\|Closure\|null $theme)`   | Tema do widget. Veja [Aparência](../usage/appearance.mdx)                     |
+| `size(string\|Closure\|null $size)`     | Tamanho do widget                                                             |
+| `language(string\|Closure\|null $code)` | Idioma do widget                                                              |
+| `Captcha::fake(bool $approves = true)`  | Substitui todos os provedores nos testes. Veja [Testes](../usage/testing.mdx) |
+
+## Métodos do gerenciador
+
+`resolve(CaptchaManager::class)` dá acesso aos drivers:
+
+| Método                                   | Descrição                                                         |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| `driver(?string $name = null)`           | Devolve um driver, ou o padrão                                    |
+| `extend(string $name, Closure $creator)` | Registra um [driver próprio](../customization/custom-drivers.mdx) |
+| `fake(bool $approves = true)`            | O mesmo que `Captcha::fake()`                                     |

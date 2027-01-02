@@ -1,0 +1,69 @@
+---
+title: Testar os seus formulários
+sidebar_label: Testes
+description: Teste formulários com captcha sem chamar o provedor, com Captcha::fake().
+---
+
+# Testar os seus formulários
+
+`Captcha::fake()` substitui todos os provedores, então os testes não enviam requisição nem precisam de chaves:
+
+```php
+use App\Filament\Pages\Auth\Login;
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Livewire\Livewire;
+
+it('signs in', function () {
+    $user = User::factory()->create();
+
+    // highlight-next-line
+    Captcha::fake();
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => $user->email,
+            'password' => 'password',
+            'captcha' => 'any-token',
+        ])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+});
+```
+
+O campo continua visível e obrigatório, como em produção. Qualquer valor preenchido passa.
+
+## Um captcha recusado
+
+```php
+it('rejects a failed captcha', function () {
+    // highlight-next-line
+    Captcha::fake(approves: false);
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'ana@example.com',
+            'password' => 'password',
+            'captcha' => 'any-token',
+        ])
+        ->call('authenticate')
+        ->assertHasFormErrors(['captcha']);
+});
+```
+
+## Só a regra de validação
+
+Para simular a regra sem usar o campo, chame o gerenciador:
+
+```php
+use Ddr\FilamentCaptcha\CaptchaManager;
+
+resolve(CaptchaManager::class)->fake();
+```
+
+## Testes que não tratam do captcha
+
+Sem chaves no `phpunit.xml` ou no `.env.testing`, o campo fica escondido e os outros testes do formulário não precisam saber dele.
+
+## Testes de navegador
+
+`Captcha::fake()` só alcança o processo do teste. No Dusk ou no Playwright, deixe as chaves fora do ambiente de teste ou use as chaves de teste do provedor: [hCaptcha](../providers/hcaptcha.mdx#test-keys), [reCAPTCHA v2](../providers/recaptcha-v2.mdx#test-keys) ou [Turnstile](../providers/turnstile.mdx#test-keys).

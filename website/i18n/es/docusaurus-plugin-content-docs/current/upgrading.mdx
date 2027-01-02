@@ -1,0 +1,52 @@
+---
+title: Actualización
+description: Qué revisar al actualizar Filament Captcha, por versión.
+---
+
+# Actualización
+
+```bash
+composer update ddr/filament-captcha
+```
+
+El [changelog](https://github.com/danie1net0/filament-captcha/blob/master/CHANGELOG.md) enumera todos los cambios. Esta página contiene solo lo que puede requerir alguna acción tuya.
+
+## A la 1.4
+
+**Vistas publicadas.** No renuevan el token después de cada intento. Si no cambiaste nada en ellas, borra `resources/views/vendor/filament-captcha`. Si lo hiciste, publícalas de nuevo y rehaz tus cambios:
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-views" --force
+```
+
+`--force` sobrescribe tus archivos, así que haz un commit de ellos antes.
+
+**Acción de reCAPTCHA v3.** Un token con una acción distinta de `submit` ahora se rechaza. Si cambiaste la acción en una vista publicada, define el mismo nombre en `RECAPTCHA_V3_ACTION`.
+
+**Pruebas de reCAPTCHA v3.** Si tus pruebas simulan la respuesta de Google, [añádele la acción](./troubleshooting.mdx#recaptcha-tests-fail-after-updating-to-14).
+
+**Inicio de sesión con autenticación multifactor.** Añade [esta línea](./usage/login-and-registration.mdx#multi-factor-authentication) a tu página de inicio de sesión si el panel la usa.
+
+**Tiempo límite.** El servidor ahora espera al proveedor 5 segundos, en lugar de 30. Para cambiarlo, define `CAPTCHA_TIMEOUT`.
+
+## A la 1.3
+
+Cuando no se puede llegar al proveedor, el captcha se rechaza y la excepción va a tu informe de errores. Antes, la excepción interrumpía la petición.
+
+Esta versión también corrige la puntuación mínima de reCAPTCHA v3, que un valor vacío o una coma decimal debilitaba. Consulta el [aviso de seguridad](https://github.com/danie1net0/filament-captcha/security/advisories/GHSA-765m-9g2v-g697).
+
+## A la 1.2
+
+Requiere PHP 8.3 y Laravel 12.21 o posterior.
+
+La versión 1.2.1 corrige la validación de los campos que llaman a `driver()` con un proveedor distinto del predeterminado. Consulta el [aviso de seguridad](https://github.com/danie1net0/filament-captcha/security/advisories/GHSA-73gq-p4j5-x32q).
+
+## Proyectos en PHP 8.2 o Laravel 11 {/* #projects-on-php-82-or-laravel-11 */}
+
+Quédate en la versión 1.1, a partir de la **1.1.4**, que tiene las dos correcciones de seguridad:
+
+```bash
+composer require "ddr/filament-captcha:^1.1.4"
+```
+
+Composer elige la versión más reciente que tu PHP y tu Laravel aceptan. Las funciones de la 1.2 en adelante, como `Captcha::fake()` y la renovación del token, no están en ella.

@@ -1,0 +1,50 @@
+---
+title: How it works
+description: The path of a captcha token, when it is renewed and what happens when something fails.
+---
+
+# How it works
+
+## The path of a token
+
+1. The page loads the script of the provider, and the widget gives the browser a token.
+2. The browser writes the token to the state of the field and sends it with the form.
+3. During validation, the server sends the token, the secret key and the IP address of the visitor to the provider.
+4. The provider says whether the token is valid. For reCAPTCHA v3, the package also compares the action and the score.
+5. The form goes on, or the field shows an error. Either way, the field asks for another token.
+
+A token that the browser received proves nothing by itself. Only the check on the server counts, which is why the secret key matters.
+
+## Token renewal
+
+Each token works once. If the field kept it, a person who mistyped the password would have the right one rejected on the next attempt.
+
+After checking a token, the server sends a browser event to the field, and the widget starts over:
+
+| Provider               | After each attempt                  | While the page is open                  |
+| ---------------------- | ----------------------------------- | --------------------------------------- |
+| hCaptcha, reCAPTCHA v2 | The checkbox goes back to unchecked | The widget warns when the token expires |
+| reCAPTCHA v3           | Gets another token, out of sight    | Gets another token every 90 seconds     |
+| Turnstile              | Checks the browser again            | Cloudflare renews the token             |
+
+Submitting the form with the captcha empty does not renew anything, and neither does a change in another field.
+
+## When something fails
+
+When in doubt, the package rejects the captcha:
+
+| Situation                                       | Result                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| The provider rejects the token                  | Rejected                                                           |
+| The provider does not answer within the timeout | Rejected, and the exception goes to your error reporting           |
+| The provider answers with an HTTP error         | Rejected                                                           |
+| reCAPTCHA v3 score below the minimum            | Rejected                                                           |
+| reCAPTCHA v3 action other than the expected one | Rejected                                                           |
+| The secret key is missing                       | Accepted without a check. In production, a warning goes to the log |
+| The site key is missing                         | The field is hidden and nothing is checked                         |
+
+If a provider is down for long, visitors cannot submit the form. To keep it open meanwhile, change `CAPTCHA_DRIVER` to another provider whose keys you already have.
+
+## What is sent to the provider
+
+The browser of the visitor contacts the provider when the widget loads. On submission, your server sends the token, your secret key and the IP address of the visitor. Mention the provider in your privacy policy.

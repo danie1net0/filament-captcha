@@ -1,0 +1,22 @@
+{
+  "version.label": {
+    "message": "Siguiente",
+    "description": "The label for version current"
+  },
+  "sidebar.docs.category.Providers": {
+    "message": "Proveedores",
+    "description": "The label for category 'Providers' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Usage": {
+    "message": "Uso",
+    "description": "The label for category 'Usage' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Customization": {
+    "message": "Personalización",
+    "description": "The label for category 'Customization' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Reference": {
+    "message": "Referencia",
+    "description": "The label for category 'Reference' in sidebar 'docs'"
+  }
+}

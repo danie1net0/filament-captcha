@@ -1,0 +1,125 @@
+---
+title: Drivers propios
+description: Añade un proveedor de captcha que el paquete no incluye.
+---
+
+# Drivers propios
+
+Un driver le dice tres cosas al campo: qué script cargar, qué vista muestra el widget y cómo comprobar el token. Esta guía añade un proveedor ficticio llamado Acme.
+
+## 1. Escribe el driver
+
+La mayoría de los proveedores sigue el mismo protocolo: un POST con `secret`, `response` y `remoteip`, respondido con un campo `success`. Para ellos, extiende `SiteVerifyDriver`, que ya se ocupa de las claves, del tiempo límite y de los fallos:
+
+```php title="app/Captcha/AcmeCaptchaDriver.php"
+namespace App\Captcha;
+
+use Ddr\FilamentCaptcha\Drivers\SiteVerifyDriver;
+
+class AcmeCaptchaDriver extends SiteVerifyDriver
+{
+    public function getScriptUrl(): string
+    {
+        return 'https://captcha.example.com/api.js';
+    }
+
+    public function getView(): string
+    {
+        return 'captcha.acme';
+    }
+
+    protected function defaultVerifyUrl(): string
+    {
+        return 'https://captcha.example.com/siteverify';
+    }
+}
+```
+
+Si el proveedor funciona de otra manera, extiende `CaptchaDriver` y escribe también `getSiteKey()` y `verify()`. `verify()` recibe el token y devuelve si fue aceptado.
+
+## 2. Regístralo
+
+```php title="app/Providers/AppServiceProvider.php"
+use App\Captcha\AcmeCaptchaDriver;
+use Ddr\FilamentCaptcha\CaptchaManager;
+use Ddr\FilamentCaptcha\Drivers\CaptchaDriver;
+
+public function boot(): void
+{
+    resolve(CaptchaManager::class)->extend(
+        'acme',
+        fn (array $config): CaptchaDriver => new AcmeCaptchaDriver($config),
+    );
+}
+```
+
+La closure recibe las opciones de `captcha.acme`. Registrar el nombre de un proveedor del paquete, como `hcaptcha`, lo reemplaza.
+
+## 3. Añade las opciones
+
+[Publica la configuración](./views-and-translations.mdx) y añade:
+
+```php title="config/captcha.php"
+'acme' => [
+    'sitekey' => env('ACME_CAPTCHA_SITEKEY'),
+    'secret' => env('ACME_CAPTCHA_SECRET'),
+    'timeout' => env('CAPTCHA_TIMEOUT', 5),
+],
+```
+
+## 4. Escribe la vista {/* #4-write-the-view */}
+
+La vista carga el script, muestra el widget y guarda el token en el estado del campo:
+
+{/* prettier-ignore */}
+```html title="resources/views/captcha/acme.blade.php"
+<div
+  wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
+  x-data="{
+    response: $wire.$entangle('{{ $getStatePath() }}'),
+    widgetId: null,
+    init() {
+      if (typeof acme !== 'undefined') {
+        this.renderCaptcha()
+
+        return
+      }
+
+      const script = document.createElement('script')
+      script.src = '{{ $getScriptUrl() }}'
+      script.async = true
+      script.onload = () => this.renderCaptcha()
+      document.head.appendChild(script)
+    },
+    renderCaptcha() {
+      this.widgetId = acme.render(this.$refs.captcha, {
+        sitekey: '{{ $getSiteKey() }}',
+        callback: (token) => {
+          this.response = token
+        },
+      })
+    },
+    renewToken() {
+      this.response = ''
+      acme.reset(this.widgetId)
+    },
+  }"
+>
+  <div x-ref="captcha"></div>
+</div>
+```
+
+- `wire:ignore` evita que Livewire borre el widget cuando el formulario se actualiza.
+- El evento de `x-on` se dispara después de comprobar el token. Sin él, el segundo intento envía un token ya usado y es rechazado.
+- `$getTheme()`, `$getSize()` y `$getLanguage()` devuelven lo que se definió en el campo, si tu proveedor lo admite.
+
+## 5. Úsalo
+
+Define `CAPTCHA_DRIVER=acme`, o elige el driver en un campo:
+
+```php
+Captcha::make('captcha')->driver('acme'),
+```
+
+`Captcha::fake()` también reemplaza tu driver en las pruebas.

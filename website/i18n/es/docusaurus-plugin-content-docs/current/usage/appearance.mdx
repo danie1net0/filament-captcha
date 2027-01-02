@@ -1,0 +1,50 @@
+---
+title: Apariencia
+description: Define el tema, el tamaño y el idioma del widget de captcha.
+---
+
+# Apariencia
+
+```php
+Captcha::make('captcha')
+    ->theme('dark')
+    ->size('compact')
+    ->language('es'),
+```
+
+Lo que no defines sigue el valor predeterminado del proveedor. Los valores van al proveedor tal como están:
+
+| Método       | hCaptcha            | reCAPTCHA v2        | reCAPTCHA v3   | Turnstile                       |
+| ------------ | ------------------- | ------------------- | -------------- | ------------------------------- |
+| `theme()`    | `light`, `dark`     | `light`, `dark`     | Sin efecto     | `auto`, `light`, `dark`         |
+| `size()`     | `normal`, `compact` | `normal`, `compact` | Sin efecto     | `normal`, `flexible`, `compact` |
+| `language()` | Este campo          | Toda la página      | Toda la página | Este campo                      |
+
+Google define el idioma cuando carga su script, así que el primer campo de reCAPTCHA de la página decide el de los demás.
+
+## Seguir a la aplicación
+
+Cada método también acepta una closure. Para usar el idioma de la aplicación:
+
+```php
+Captcha::make('captcha')
+    ->language(fn (): string => str(app()->getLocale())->replace('_', '-')->toString()),
+```
+
+Comprueba que el proveedor tenga el código que usa tu aplicación. La página de cada uno enlaza a su lista.
+
+## Modo oscuro
+
+El widget lo dibuja el proveedor, así que no sigue el selector de tema del panel. Turnstile, con `auto`, sigue la preferencia del sistema del visitante. En los demás, define el tema solo si el panel tiene un único modo:
+
+```php
+Captcha::make('captcha')->theme('dark'),
+```
+
+## Posición
+
+El campo centra el widget. Para cambiarlo, reemplaza los atributos del contenedor del campo:
+
+```php
+Captcha::make('captcha')->extraFieldWrapperAttributes(['style' => 'place-items: start']),
+```

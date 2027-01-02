@@ -1,0 +1,61 @@
+---
+title: reCAPTCHA v3
+description: Claves, puntuación mínima, acción y política de seguridad de Google reCAPTCHA v3.
+---
+
+# reCAPTCHA v3
+
+reCAPTCHA v3 no tiene widget en el formulario. Google observa la visita y le da una puntuación, de 0.0 (probable robot) a 1.0 (probable persona). El campo acepta la visita cuando la puntuación alcanza el mínimo que definiste.
+
+## Configurar
+
+1. Registra el sitio en la [consola de reCAPTCHA](https://www.google.com/recaptcha/admin) y elige el tipo **v3**.
+2. Añade tus dominios, y `localhost` en una clave usada solo para el desarrollo.
+3. Añade las dos claves al archivo `.env`:
+
+```ini title=".env"
+CAPTCHA_DRIVER=recaptcha_v3
+RECAPTCHA_V3_SITEKEY=tu-site-key
+RECAPTCHA_V3_SECRET=tu-secret-key
+RECAPTCHA_V3_SCORE=0.5
+```
+
+Como no aparece nada en el formulario, oculta también la etiqueta:
+
+```php
+Captcha::make('captcha')->hiddenLabel(),
+```
+
+## Puntuación mínima
+
+`RECAPTCHA_V3_SCORE` va de 0.0 a 1.0, y el valor predeterminado es 0.5. Un valor mayor bloquea más robots y también a más personas. Empieza con el predeterminado, observa las puntuaciones de tu sitio en la consola de reCAPTCHA y ajusta a partir de ahí.
+
+Escribe el número con punto decimal. Un valor vacío o inválido, como `0,5`, vuelve a 0.5.
+
+:::note
+Un visitante por debajo de la puntuación mínima no puede demostrar que es una persona: intentarlo de nuevo solo trae otra puntuación. Si ocurre a menudo, baja el mínimo o usa un proveedor con desafío.
+:::
+
+## Acción
+
+Google asocia cada token al nombre de una acción. El campo pide el token con la acción `submit` y rechaza un token que vuelva con otra, así que un token obtenido en otra parte del sitio no sirve en el formulario.
+
+Para usar otro nombre, con letras, números, barras y guiones bajos:
+
+```ini title=".env"
+RECAPTCHA_V3_ACTION=login
+```
+
+Si [publicaste la vista](../customization/views-and-translations.mdx) y cambiaste la acción en ella, define el mismo nombre aquí.
+
+## Renovación
+
+El token caduca en dos minutos, menos de lo que mucha gente tarda en rellenar un formulario. El campo pide otro cada 90 segundos mientras la página está abierta, y también después de cada envío.
+
+## Idioma
+
+`->language('es')` cambia el idioma de la insignia. El tema y el tamaño no tienen efecto, porque no hay widget.
+
+## Content Security Policy
+
+Los valores son los mismos de [reCAPTCHA v2](./recaptcha-v2.mdx#content-security-policy).

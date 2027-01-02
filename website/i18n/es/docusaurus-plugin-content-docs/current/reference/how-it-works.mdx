@@ -1,0 +1,50 @@
+---
+title: Cómo funciona
+description: El camino de un token de captcha, cuándo se renueva y qué pasa cuando algo falla.
+---
+
+# Cómo funciona
+
+## El camino de un token
+
+1. La página carga el script del proveedor, y el widget entrega un token al navegador.
+2. El navegador guarda el token en el estado del campo y lo envía con el formulario.
+3. Durante la validación, el servidor envía al proveedor el token, la clave secreta y la dirección IP del visitante.
+4. El proveedor responde si el token es válido. Con reCAPTCHA v3, el paquete también compara la acción y la puntuación.
+5. El formulario sigue, o el campo muestra un error. En ambos casos, el campo pide otro token.
+
+Un token recibido por el navegador no demuestra nada por sí solo. Solo cuenta la comprobación en el servidor, y por eso importa la clave secreta.
+
+## Renovación del token {/* #token-renewal */}
+
+Cada token funciona una sola vez. Si el campo lo conservara, quien escribió mal la contraseña vería rechazada la correcta en el siguiente intento.
+
+Después de comprobar un token, el servidor envía un evento de navegador al campo, y el widget vuelve a empezar:
+
+| Proveedor              | Después de cada intento               | Mientras la página está abierta        |
+| ---------------------- | ------------------------------------- | -------------------------------------- |
+| hCaptcha, reCAPTCHA v2 | La casilla vuelve a quedar sin marcar | El widget avisa cuando el token caduca |
+| reCAPTCHA v3           | Obtiene otro token, sin mostrar nada  | Obtiene otro token cada 90 segundos    |
+| Turnstile              | Comprueba el navegador de nuevo       | Cloudflare renueva el token            |
+
+Enviar el formulario con el captcha vacío no renueva nada, y tampoco cambiar otro campo.
+
+## Cuando algo falla
+
+En caso de duda, el paquete rechaza el captcha:
+
+| Situación                                         | Resultado                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------ |
+| El proveedor rechaza el token                     | Rechazado                                                    |
+| El proveedor no responde dentro del tiempo límite | Rechazado, y la excepción va a tu informe de errores         |
+| El proveedor responde con un error HTTP           | Rechazado                                                    |
+| Puntuación de reCAPTCHA v3 por debajo del mínimo  | Rechazado                                                    |
+| Acción de reCAPTCHA v3 distinta de la esperada    | Rechazado                                                    |
+| Falta la clave secreta                            | Aceptado sin comprobación. En producción, un aviso va al log |
+| Falta la site key                                 | El campo se oculta y no se comprueba nada                    |
+
+Si un proveedor está caído mucho tiempo, los visitantes no pueden enviar el formulario. Para mantenerlo abierto mientras tanto, cambia `CAPTCHA_DRIVER` a otro proveedor cuyas claves ya tengas.
+
+## Qué se envía al proveedor
+
+El navegador del visitante contacta con el proveedor cuando carga el widget. Al enviar, tu servidor manda el token, tu clave secreta y la dirección IP del visitante. Menciona al proveedor en tu política de privacidad.

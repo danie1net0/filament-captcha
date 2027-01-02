@@ -1,0 +1,56 @@
+---
+title: hCaptcha
+description: Keys, options, test keys and security policy for hCaptcha.
+---
+
+# hCaptcha
+
+hCaptcha shows a checkbox and, when in doubt, an image challenge.
+
+## Set up
+
+1. Create a site in the [hCaptcha dashboard](https://dashboard.hcaptcha.com/) and copy its site key.
+2. Copy the secret key from the account settings.
+3. Add both to the `.env` file:
+
+```ini title=".env"
+CAPTCHA_DRIVER=hcaptcha
+HCAPTCHA_SITEKEY=your-site-key
+HCAPTCHA_SECRET=your-secret-key
+```
+
+## Appearance
+
+```php
+Captcha::make('captcha')
+    ->theme('dark')
+    ->size('compact')
+    ->language('pt-BR'),
+```
+
+The theme is `light` or `dark`, and the size is `normal` or `compact`. The [hCaptcha documentation](https://docs.hcaptcha.com/languages) lists the language codes.
+
+## Test keys
+
+These keys always pass, without a challenge:
+
+```ini title=".env"
+HCAPTCHA_SITEKEY=10000000-ffff-ffff-ffff-000000000001
+HCAPTCHA_SECRET=0x0000000000000000000000000000000000000000
+```
+
+:::danger
+Test keys give no protection. Keep them out of production.
+:::
+
+## Local development
+
+hCaptcha does not accept `localhost` or `127.0.0.1`. Point another name to your machine in the hosts file and open the application through it:
+
+```text title="/etc/hosts"
+127.0.0.1 test.mydomain.com
+```
+
+## Content Security Policy
+
+If your application sends a Content Security Policy, add `https://hcaptcha.com` and `https://*.hcaptcha.com` to `script-src`, `frame-src`, `style-src` and `connect-src`.

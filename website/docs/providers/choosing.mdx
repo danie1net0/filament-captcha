@@ -1,0 +1,33 @@
+---
+title: Choosing a provider
+description: Compare hCaptcha, reCAPTCHA v2, reCAPTCHA v3 and Turnstile by what the visitor does and by their free plans.
+---
+
+# Choosing a provider
+
+All four work with the same field, so you can start with one and change later in the `.env` file.
+
+|                    | hCaptcha           | reCAPTCHA v2          | reCAPTCHA v3          | Turnstile                    |
+| ------------------ | ------------------ | --------------------- | --------------------- | ---------------------------- |
+| Visitor does       | Ticks a box        | Ticks a box           | Nothing               | Usually nothing              |
+| Image challenges   | Yes                | Yes                   | No                    | No                           |
+| Result             | Pass or fail       | Pass or fail          | Score from 0.0 to 1.0 | Pass or fail                 |
+| Works on localhost | With a hosts entry | If you allow it       | If you allow it       | If you allow it              |
+| Public test keys   | Yes                | Yes                   | No                    | Yes                          |
+| Free plan          | Basic plan         | 10,000 checks a month | 10,000 checks a month | Unlimited checks, 20 widgets |
+
+The reCAPTCHA limit counts v2 and v3 together, across all sites of the organization. Plans change: check the pages of [hCaptcha](https://www.hcaptcha.com/pricing), [Google](https://docs.cloud.google.com/recaptcha/docs/compare-tiers) and [Cloudflare](https://developers.cloudflare.com/turnstile/plans/) before deciding. This table was checked in January 2027.
+
+## Which one fits
+
+- **You want the least friction:** Turnstile. Most visitors see a short animation and go on.
+- **You want a visible check:** hCaptcha or reCAPTCHA v2. Both show a checkbox and may ask for an image challenge.
+- **You want to decide by score:** reCAPTCHA v3. You choose the minimum score, and accept that a real visitor with a low score gets no challenge to prove it.
+
+## Using more than one
+
+The provider of the `.env` file is the default. A field can use another one, as long as its keys are also set:
+
+```php
+Captcha::make('captcha')->driver('turnstile'),
+```

@@ -1,0 +1,61 @@
+---
+title: reCAPTCHA v3
+description: Chaves, nota mínima, ação e política de segurança do Google reCAPTCHA v3.
+---
+
+# reCAPTCHA v3
+
+O reCAPTCHA v3 não tem widget no formulário. O Google observa a visita e dá uma nota, de 0.0 (provável robô) a 1.0 (provável pessoa). O campo aceita a visita quando a nota alcança o mínimo que você definiu.
+
+## Configurar
+
+1. Registre o site no [console do reCAPTCHA](https://www.google.com/recaptcha/admin) e escolha o tipo **v3**.
+2. Inclua os seus domínios, e `localhost` em uma chave usada só no desenvolvimento.
+3. Coloque as duas chaves no arquivo `.env`:
+
+```ini title=".env"
+CAPTCHA_DRIVER=recaptcha_v3
+RECAPTCHA_V3_SITEKEY=sua-site-key
+RECAPTCHA_V3_SECRET=sua-secret-key
+RECAPTCHA_V3_SCORE=0.5
+```
+
+Como nada aparece no formulário, esconda também o rótulo:
+
+```php
+Captcha::make('captcha')->hiddenLabel(),
+```
+
+## Nota mínima
+
+`RECAPTCHA_V3_SCORE` vai de 0.0 a 1.0, e o padrão é 0.5. Um valor maior bloqueia mais robôs e também mais pessoas. Comece pelo padrão, observe as notas do seu site no console do reCAPTCHA e ajuste a partir daí.
+
+Escreva o número com ponto decimal. Um valor vazio ou inválido, como `0,5`, volta para 0.5.
+
+:::note
+Um visitante abaixo da nota mínima não tem como provar que é uma pessoa: tentar de novo só traz outra nota. Se isso acontecer com frequência, diminua o mínimo ou use um provedor com desafio.
+:::
+
+## Ação
+
+O Google associa cada token ao nome de uma ação. O campo pede o token com a ação `submit` e recusa um token que volte com outra, então um token obtido em outra parte do site não serve no formulário.
+
+Para usar outro nome, com letras, números, barras e sublinhados:
+
+```ini title=".env"
+RECAPTCHA_V3_ACTION=login
+```
+
+Se você [publicou a view](../customization/views-and-translations.mdx) e mudou a ação nela, defina o mesmo nome aqui.
+
+## Renovação
+
+O token vence em dois minutos, menos do que muita gente leva para preencher um formulário. O campo pede outro a cada 90 segundos enquanto a página está aberta, e também depois de cada envio.
+
+## Idioma
+
+`->language('pt-BR')` muda o idioma do selo. Tema e tamanho não têm efeito, porque não há widget.
+
+## Content Security Policy
+
+Os valores são os mesmos do [reCAPTCHA v2](./recaptcha-v2.mdx#content-security-policy).

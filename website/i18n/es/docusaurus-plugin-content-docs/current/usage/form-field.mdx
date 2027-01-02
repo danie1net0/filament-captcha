@@ -1,0 +1,44 @@
+---
+title: El campo del formulario
+description: Cómo se comporta el campo de captcha en los formularios de Filament y cómo elegir su proveedor.
+---
+
+# El campo del formulario
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+
+Captcha::make('captcha')
+    ->hiddenLabel(),
+```
+
+Extiende la clase `Field` de Filament, así que los métodos habituales funcionan: `label()`, `helperText()`, `columnSpanFull()`, `hidden()` y otros.
+
+## Lo que ya hace
+
+- **Obligatorio:** no necesitas `->required()`. El campo exige un token siempre que el proveedor tenga una site key.
+- **Oculto sin claves:** sin site key, el campo no aparece y no se valida.
+- **Fuera de los datos guardados:** el token se valida, pero `getState()` no lo devuelve, así que nunca llega a tu modelo.
+- **Renovado después de cada intento:** el proveedor acepta cada token una sola vez. Después de comprobarlo, el campo pide otro. Consulta [Cómo funciona](../reference/how-it-works.mdx#token-renewal).
+
+## Elegir el proveedor de un campo
+
+Sin `driver()`, el campo usa el proveedor de `CAPTCHA_DRIVER`. Para usar otro:
+
+```php
+Captcha::make('captcha')->driver('recaptcha_v2'),
+```
+
+Los nombres son `hcaptcha`, `recaptcha_v2`, `recaptcha_v3` y `turnstile`, más los que [registres tú](../customization/custom-drivers.mdx).
+
+## Mostrarlo solo cuando hace falta
+
+Cualquier condición de Filament funciona. Este campo aparece solo para quien no inició sesión:
+
+```php
+Captcha::make('captcha')->hidden(fn (): bool => auth()->check()),
+```
+
+:::note
+`visible()` reemplaza la regla que oculta el campo cuando no hay site key. Usa mejor `hidden()`, que se comprueba junto con ella.
+:::
