@@ -6,8 +6,6 @@ namespace Ddr\FilamentCaptcha\Drivers;
 
 use Illuminate\Http\Client\Response;
 
-use function is_numeric;
-
 class RecaptchaV3Driver extends SiteVerifyDriver
 {
     public function getScriptUrl(): string
@@ -22,6 +20,17 @@ class RecaptchaV3Driver extends SiteVerifyDriver
         return 'filament-captcha::drivers.recaptcha-v3';
     }
 
+    /**
+     * The action the widget asks the token for, and the only one accepted back.
+     */
+    public function getAction(): string
+    {
+        /** @var string|null $action */
+        $action = $this->config['action'] ?? null;
+
+        return $action ?: 'submit';
+    }
+
     protected function defaultVerifyUrl(): string
     {
         return 'https://www.google.com/recaptcha/api/siteverify';
@@ -33,24 +42,13 @@ class RecaptchaV3Driver extends SiteVerifyDriver
             return false;
         }
 
+        if ($response->json('action') !== $this->getAction()) {
+            return false;
+        }
+
         /** @var float $score */
         $score = $response->json('score') ?? 0;
 
-        return $score >= $this->minimumScore();
-    }
-
-    /**
-     * An empty or malformed setting falls back to the default: compared as a string,
-     * it would approve any score.
-     */
-    private function minimumScore(): float
-    {
-        $minimumScore = $this->config['score'] ?? null;
-
-        if (! is_numeric($minimumScore)) {
-            return 0.5;
-        }
-
-        return (float) $minimumScore;
+        return $score >= $this->numericSetting('score', 0.5);
     }
 }

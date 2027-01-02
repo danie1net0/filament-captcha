@@ -74,6 +74,8 @@ Get your keys at [Google reCAPTCHA Admin Console](https://www.google.com/recaptc
 
 The `RECAPTCHA_V3_SCORE` determines the minimum score required to pass validation (0.0 - 1.0, default: 0.5). An empty or non-numeric value falls back to the default.
 
+The widget asks for the token with the action `submit`, and a token issued for any other action is rejected. Set `RECAPTCHA_V3_ACTION` to use another name. If you published the reCAPTCHA v3 view and changed the action there, set the same name here.
+
 ### Cloudflare Turnstile
 
 ```env
@@ -83,6 +85,12 @@ TURNSTILE_SECRET=your-secret-key
 ```
 
 Get your keys at [Cloudflare Turnstile Dashboard](https://dash.cloudflare.com/?to=/:account/turnstile).
+
+### Timeout
+
+`CAPTCHA_TIMEOUT` limits how many seconds the server waits for the provider (default: 5). After that, the captcha is rejected.
+
+If you published `config/captcha.php` before these options existed, add `timeout` (and `action`, for reCAPTCHA v3) to your driver to change them. Without them, the defaults apply.
 
 ## Usage
 
@@ -143,6 +151,18 @@ Then register it in your `AdminPanelProvider`:
 ->login(\App\Filament\Pages\Auth\Login::class)
 ```
 
+#### Multi-factor authentication
+
+With the multi-factor authentication of Filament 4 and 5, the login form is validated again along with the code, and the captcha token was already used in the first step. Skip the captcha in the second one, or users with multi-factor authentication cannot sign in:
+
+```php
+Captcha::make('captcha')
+    ->hiddenLabel()
+    ->hidden(fn (): bool => $this->isSubmittingMultiFactorChallenge()),
+```
+
+Filament only considers it the second step while the login data is the one already approved, so a changed email or password requires the captcha again.
+
 ### Validation Rule
 
 You can use the captcha validation rule independently:
@@ -155,12 +175,18 @@ $request->validate([
 ]);
 ```
 
+### Token Renewal
+
+Providers accept each token only once. After every verification, the field gets another token, so the visitor can submit the form again: hCaptcha and reCAPTCHA v2 go back to the unchecked state, while Turnstile and reCAPTCHA v3 renew on their own. The reCAPTCHA v3 token, which expires in two minutes, is also renewed while the page is open.
+
+Views published before this behavior existed do not renew the token: publish them again.
+
 ## Development Mode
 
 The captcha field adapts its behavior based on which credentials are configured:
 
 - **No site key configured**: the field is completely hidden and validation is skipped, allowing forms to work without any captcha setup.
-- **Site key configured, no secret key**: the widget is displayed but server-side verification is skipped. Useful for testing the UI locally.
+- **Site key configured, no secret key**: the widget is displayed but server-side verification is skipped. Useful for testing the UI locally. In production, each skipped verification logs a warning.
 - **Both keys configured**: full captcha flow with server-side verification (production). If the provider cannot be reached, the captcha is rejected and the exception is reported to your application's exception handler.
 
 ## Customization
@@ -247,6 +273,16 @@ Add the settings to the published `config/captcha.php`:
 ```
 
 Then select it with `CAPTCHA_DRIVER=acme` or `->driver('acme')`. The view renders the widget and writes the token to the field state; use the package's `resources/views/drivers/*.blade.php` as a starting point. Registering a built-in name, such as `hcaptcha`, replaces that driver.
+
+To get another token after each verification, listen to the field's event in the view:
+
+```blade
+<div
+  wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
+  x-data="{/* ... */}"
+></div>
+```
 
 ## Provider Comparison
 

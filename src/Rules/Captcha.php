@@ -10,7 +10,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class Captcha implements ValidationRule
 {
-    public function __construct(protected ?string $driver = null)
+    /**
+     * @param (Closure(): mixed)|null $afterVerification Called after the token is verified, when it can no longer be used
+     */
+    public function __construct(protected ?string $driver = null, protected ?Closure $afterVerification = null)
     {
     }
 
@@ -34,5 +37,7 @@ class Captcha implements ValidationRule
         if (! $driver->verify($value)) {
             $fail(__('filament-captcha::messages.failed'));
         }
+
+        value($this->afterVerification);
     }
 }

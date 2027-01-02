@@ -1,8 +1,10 @@
 <div
   class="flex justify-center"
   wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
   x-data="{
     response: $wire.$entangle('{{ $getStatePath() }}'),
+    widgetId: null,
     init() {
       if (typeof hcaptcha !== 'undefined') {
         this.renderCaptcha()
@@ -18,7 +20,7 @@
       document.head.appendChild(script)
     },
     renderCaptcha() {
-      hcaptcha.render(this.$refs.captcha, {
+      this.widgetId = hcaptcha.render(this.$refs.captcha, {
         sitekey: '{{ $getSiteKey() }}',
         callback: (token) => {
           this.response = token
@@ -30,6 +32,10 @@
           this.response = ''
         },
       })
+    },
+    renewToken() {
+      this.response = ''
+      hcaptcha.reset(this.widgetId)
     },
   }"
 >

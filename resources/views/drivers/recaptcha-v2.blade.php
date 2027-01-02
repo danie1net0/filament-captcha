@@ -1,8 +1,10 @@
 <div
   class="flex justify-center"
   wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
   x-data="{
     response: $wire.$entangle('{{ $getStatePath() }}'),
+    widgetId: null,
     init() {
       if (typeof grecaptcha !== 'undefined') {
         grecaptcha.ready(() => {
@@ -24,7 +26,7 @@
       document.head.appendChild(script)
     },
     renderCaptcha() {
-      grecaptcha.render(this.$refs.captcha, {
+      this.widgetId = grecaptcha.render(this.$refs.captcha, {
         sitekey: '{{ $getSiteKey() }}',
         callback: (token) => {
           this.response = token
@@ -36,6 +38,10 @@
           this.response = ''
         },
       })
+    },
+    renewToken() {
+      this.response = ''
+      grecaptcha.reset(this.widgetId)
     },
   }"
 >

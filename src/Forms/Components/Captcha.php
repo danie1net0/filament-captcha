@@ -25,7 +25,7 @@ class Captcha extends Field
 
         $this->required(fn (): bool => $this->getSiteKey() !== null);
 
-        $this->rules([fn (): CaptchaRule => new CaptchaRule($this->driver)]);
+        $this->rules([fn (): CaptchaRule => new CaptchaRule($this->driver, $this->announceSpentToken(...))]);
 
         $this->extraFieldWrapperAttributes(['style' => 'place-items: center']);
     }
@@ -58,5 +58,21 @@ class Captcha extends Field
     public function getDriverView(): string
     {
         return $this->getDriver()->getView();
+    }
+
+    /**
+     * The browser event that tells the widget of this field to get another token. It is
+     * lowercase and has no dots because the views listen to it in an HTML attribute.
+     */
+    public function getTokenSpentEvent(): string
+    {
+        $fieldHash = md5($this->getLivewire()->getId() . $this->getStatePath());
+
+        return "captcha-token-spent-{$fieldHash}";
+    }
+
+    protected function announceSpentToken(): void
+    {
+        $this->getLivewire()->dispatch($this->getTokenSpentEvent());
     }
 }
