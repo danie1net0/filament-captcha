@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\Drivers\SiteVerifyDriver;
 use Illuminate\Http\Client\{ConnectionException, Request};
-use Illuminate\Support\Facades\{Exceptions, Http};
+use Illuminate\Support\Facades\{Exceptions, Http, Log};
 
 /**
  * @param array<string, mixed> $config
@@ -92,3 +92,42 @@ test('rejects the token and reports the exception when the provider is unreachab
 
     Exceptions::assertReported(ConnectionException::class);
 });
+
+test('warns in production that the secret is not configured', function (): void {
+    Log::spy();
+
+    app()->detectEnvironment(fn (): string => 'production');
+
+    $driver = siteVerifyDriver([]);
+
+    $driver->verify('any-token');
+
+    Log::shouldHaveReceived('warning')->once()->with(
+        'The captcha is approving every token: the secret key is not configured.',
+        ['driver' => $driver::class],
+    );
+});
+
+test('does not warn about the missing secret outside production', function (): void {
+    Log::spy();
+
+    siteVerifyDriver([])->verify('any-token');
+
+    Log::shouldNotHaveReceived('warning');
+});
+
+test('limits the time to wait for the provider', function (array $config, float $expected): void {
+    $timeout = null;
+
+    Http::fake(function (Request $request, array $options) use (&$timeout): void {
+        $timeout = $options['timeout'];
+    });
+
+    siteVerifyDriver(['secret' => 'test-secret', ...$config])->verify('any-token');
+
+    expect($timeout)->toBe($expected);
+})->with([
+    'not configured' => [[], 5.0],
+    'not a number' => [['timeout' => ''], 5.0],
+    'read from the environment' => [['timeout' => '2.5'], 2.5],
+]);

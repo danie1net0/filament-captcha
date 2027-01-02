@@ -74,6 +74,8 @@ Obtenha as chaves no [console do Google reCAPTCHA](https://www.google.com/recapt
 
 `RECAPTCHA_V3_SCORE` define a pontuação mínima para passar na validação (de 0.0 a 1.0; padrão: 0.5). Um valor vazio ou não numérico é substituído pelo padrão.
 
+O widget pede o token com a ação `submit`, e um token emitido para outra ação é recusado. Para usar outro nome, defina `RECAPTCHA_V3_ACTION`. Se você publicou a view do reCAPTCHA v3 e mudou a ação nela, defina o mesmo nome aqui.
+
 ### Cloudflare Turnstile
 
 ```env
@@ -83,6 +85,12 @@ TURNSTILE_SECRET=your-secret-key
 ```
 
 Obtenha as chaves no [painel do Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile).
+
+### Tempo limite
+
+`CAPTCHA_TIMEOUT` limita quantos segundos o servidor espera pelo provedor (padrão: 5). Depois disso, o captcha é recusado.
+
+Se você publicou o `config/captcha.php` antes de essas opções existirem, acrescente `timeout` (e `action`, no reCAPTCHA v3) ao seu driver para mudá-las. Sem elas, valem os padrões.
 
 ## Uso
 
@@ -108,6 +116,25 @@ Para usar um driver diferente do padrão:
 ```php
 Captcha::make('captcha')->driver('recaptcha_v2')
 ```
+
+### Aparência
+
+```php
+Captcha::make('captcha')
+    ->theme('dark')
+    ->size('compact')
+    ->language('pt-BR')
+```
+
+Os valores vão para o provedor como estão, e cada método também aceita uma closure. O que você não definir segue o padrão do provedor.
+
+| Opção      | hCaptcha            | reCAPTCHA v2        | reCAPTCHA v3      | Turnstile                       |
+| ---------- | ------------------- | ------------------- | ----------------- | ------------------------------- |
+| `theme`    | `light`, `dark`     | `light`, `dark`     | -                 | `auto`, `light`, `dark`         |
+| `size`     | `normal`, `compact` | `normal`, `compact` | -                 | `normal`, `flexible`, `compact` |
+| `language` | ✅                  | ✅ Página inteira   | ✅ Página inteira | ✅                              |
+
+O Google define o idioma ao carregar o script, então o primeiro campo reCAPTCHA da página decide o idioma dos demais.
 
 ### Página de login personalizada
 
@@ -143,6 +170,18 @@ Depois, registre a página no `AdminPanelProvider`:
 ->login(\App\Filament\Pages\Auth\Login::class)
 ```
 
+#### Autenticação em duas etapas
+
+Com a autenticação em duas etapas do Filament 4 e 5, o formulário de login é validado de novo junto com o código, e o token do captcha já foi usado na primeira etapa. Dispense o captcha na segunda, ou quem usa duas etapas não consegue entrar:
+
+```php
+Captcha::make('captcha')
+    ->hiddenLabel()
+    ->hidden(fn (): bool => $this->isSubmittingMultiFactorChallenge()),
+```
+
+O Filament só considera que é a segunda etapa enquanto os dados do login forem os já aprovados; se o e-mail ou a senha mudar, o captcha volta a ser exigido.
+
 ### Regra de validação
 
 A regra de validação também funciona sozinha:
@@ -155,12 +194,35 @@ $request->validate([
 ]);
 ```
 
+### Renovação do token
+
+Os provedores aceitam cada token uma única vez. Depois de cada verificação, o campo obtém outro token, e o visitante pode enviar o formulário de novo: o hCaptcha e o reCAPTCHA v2 voltam a ficar desmarcados; o Turnstile e o reCAPTCHA v3 se renovam sozinhos. O token do reCAPTCHA v3, que vence em dois minutos, também é renovado enquanto a página está aberta.
+
+Views publicadas antes desse comportamento não renovam o token: publique-as de novo.
+
+### Testar os seus formulários
+
+`Captcha::fake()` substitui todos os drivers, e nenhuma requisição é enviada ao provedor. O campo continua obrigatório, e qualquer valor é aceito:
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+
+Captcha::fake();
+
+Livewire::test(Login::class)
+    ->fillForm(['email' => $user->email, 'password' => 'password', 'captcha' => 'any-token'])
+    ->call('authenticate')
+    ->assertHasNoFormErrors();
+```
+
+Use `Captcha::fake(approves: false)` para testar um captcha recusado. Para simular a regra de validação sem o campo, chame `resolve(CaptchaManager::class)->fake()`.
+
 ## Modo de desenvolvimento
 
 O campo muda de comportamento conforme as credenciais configuradas:
 
 - **Sem site key**: o campo fica oculto e a validação é ignorada, e o formulário funciona sem configurar o captcha.
-- **Com site key e sem secret key**: o widget aparece, mas a verificação no servidor é ignorada. Útil para testar a interface localmente.
+- **Com site key e sem secret key**: o widget aparece, mas a verificação no servidor é ignorada. Útil para testar a interface localmente. Em produção, cada verificação ignorada registra um aviso no log.
 - **Com as duas chaves**: fluxo completo, com verificação no servidor (produção). Se o provedor não responder, o captcha é recusado e a exceção é registrada pelo tratamento de exceções da aplicação.
 
 ## Personalização
@@ -248,15 +310,25 @@ Acrescente a configuração ao `config/captcha.php` publicado:
 
 Depois, escolha o driver com `CAPTCHA_DRIVER=acme` ou `->driver('acme')`. A view desenha o widget e grava o token no estado do campo; use as views `resources/views/drivers/*.blade.php` do pacote como ponto de partida. Registrar um nome que já existe, como `hcaptcha`, substitui aquele driver.
 
+Para obter outro token depois de cada verificação, escute o evento do campo na view:
+
+```blade
+<div
+  wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
+  x-data="{/* ... */}"
+></div>
+```
+
 ## Comparação entre provedores
 
-| Característica   | hCaptcha     | reCAPTCHA v2       | reCAPTCHA v3       | Turnstile    |
-| ---------------- | ------------ | ------------------ | ------------------ | ------------ |
-| Foco em privacidade | ✅           | ❌                 | ❌                 | ✅           |
-| Interação do usuário | ✅ Caixa de seleção  | ✅ Caixa de seleção        | ❌ Invisível       | ⚡ Inteligente     |
-| Por pontuação    | ❌           | ❌                 | ✅                 | ❌           |
-| Plano gratuito   | ✅ Ilimitado | ✅ 1M/mês        | ✅ 1M/mês        | ✅ Ilimitado |
-| Conforme o GDPR  | ✅           | ⚠️ Exige configuração | ⚠️ Exige configuração | ✅           |
+| Característica       | hCaptcha            | reCAPTCHA v2          | reCAPTCHA v3          | Turnstile      |
+| -------------------- | ------------------- | --------------------- | --------------------- | -------------- |
+| Foco em privacidade  | ✅                  | ❌                    | ❌                    | ✅             |
+| Interação do usuário | ✅ Caixa de seleção | ✅ Caixa de seleção   | ❌ Invisível          | ⚡ Inteligente |
+| Por pontuação        | ❌                  | ❌                    | ✅                    | ❌             |
+| Plano gratuito       | ✅ Ilimitado        | ✅ 1M/mês             | ✅ 1M/mês             | ✅ Ilimitado   |
+| Conforme o GDPR      | ✅                  | ⚠️ Exige configuração | ⚠️ Exige configuração | ✅             |
 
 ## Testes
 

@@ -30,7 +30,7 @@ test('verifies the token at the provider endpoint', function (): void {
 
 test('fails verification when the response is not both successful and approved', function (bool $success, int $status): void {
     Http::fake([
-        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => $success, 'score' => 0.9], $status),
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => $success, 'score' => 0.9, 'action' => 'submit'], $status),
     ]);
 
     $driver = new RecaptchaV3Driver(['secret' => 'test-secret']);
@@ -43,7 +43,7 @@ test('fails verification when the response is not both successful and approved',
 
 test('compares the score with the minimum', function (float $score, array $config, bool $expected): void {
     Http::fake([
-        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score]),
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score, 'action' => 'submit']),
     ]);
 
     $driver = new RecaptchaV3Driver(['secret' => 'test-secret', ...$config]);
@@ -59,7 +59,7 @@ test('compares the score with the minimum', function (float $score, array $confi
 
 test('uses the default minimum when the configured one is not a number', function (mixed $minimumScore, float $score, bool $expected): void {
     Http::fake([
-        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score]),
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => $score, 'action' => 'submit']),
     ]);
 
     $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => $minimumScore]);
@@ -76,7 +76,7 @@ test('uses the default minimum when the configured one is not a number', functio
 
 test('treats a missing score as zero', function (float $minimumScore, bool $expected): void {
     Http::fake([
-        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'action' => 'submit']),
     ]);
 
     $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'score' => $minimumScore]);
@@ -85,4 +85,26 @@ test('treats a missing score as zero', function (float $minimumScore, bool $expe
 })->with([
     'minimum of zero' => [0.0, true],
     'minimum above zero' => [0.5, false],
+]);
+
+test('returns the action', function (array $config, string $expected): void {
+    expect((new RecaptchaV3Driver($config))->getAction())->toBe($expected);
+})->with([
+    'not configured' => [[], 'submit'],
+    'empty' => [['action' => ''], 'submit'],
+    'configured' => [['action' => 'login'], 'login'],
+]);
+
+test('approves only a token issued for its action', function (array $body, bool $expected): void {
+    Http::fake([
+        'www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true, 'score' => 0.9, ...$body]),
+    ]);
+
+    $driver = new RecaptchaV3Driver(['secret' => 'test-secret', 'action' => 'login']);
+
+    expect($driver->verify('any-token'))->toBe($expected);
+})->with([
+    'same action' => [['action' => 'login'], true],
+    'another action' => [['action' => 'submit'], false],
+    'no action' => [[], false],
 ]);

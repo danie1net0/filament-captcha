@@ -6,7 +6,7 @@ namespace Ddr\FilamentCaptcha;
 
 use Closure;
 use Ddr\FilamentCaptcha\Drivers\CaptchaDriver;
-use Ddr\FilamentCaptcha\Drivers\{HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
+use Ddr\FilamentCaptcha\Drivers\{FakeDriver, HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
 use Illuminate\Container\Attributes\Singleton;
 use InvalidArgumentException;
 
@@ -19,8 +19,14 @@ class CaptchaManager
     /** @var array<string, Closure(array<string, mixed>): CaptchaDriver> */
     protected array $customCreators = [];
 
+    protected ?FakeDriver $fakeDriver = null;
+
     public function driver(?string $name = null): CaptchaDriver
     {
+        if ($this->fakeDriver instanceof FakeDriver) {
+            return $this->fakeDriver;
+        }
+
         $name ??= $this->getDefaultDriver();
 
         $this->drivers[$name] ??= $this->createDriver($name);
@@ -39,6 +45,17 @@ class CaptchaManager
         $this->customCreators[$name] = $callback;
 
         unset($this->drivers[$name]);
+
+        return $this;
+    }
+
+    /**
+     * Replaces every driver, for tests: no provider is called, and any filled token
+     * is approved or rejected as told.
+     */
+    public function fake(bool $approves = true): static
+    {
+        $this->fakeDriver = new FakeDriver(['approves' => $approves]);
 
         return $this;
     }

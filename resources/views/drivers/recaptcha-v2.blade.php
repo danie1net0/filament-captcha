@@ -1,8 +1,11 @@
 <div
   class="flex justify-center"
   wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
   x-data="{
     response: $wire.$entangle('{{ $getStatePath() }}'),
+    language: @js($getLanguage()),
+    widgetId: null,
     init() {
       if (typeof grecaptcha !== 'undefined') {
         grecaptcha.ready(() => {
@@ -12,8 +15,14 @@
         return
       }
 
+      const scriptUrl = new URL('{{ $getScriptUrl() }}', location.href)
+
+      if (this.language) {
+        scriptUrl.searchParams.set('hl', this.language)
+      }
+
       const script = document.createElement('script')
-      script.src = '{{ $getScriptUrl() }}'
+      script.src = scriptUrl.href
       script.async = true
       script.defer = true
       script.onload = () => {
@@ -24,8 +33,9 @@
       document.head.appendChild(script)
     },
     renderCaptcha() {
-      grecaptcha.render(this.$refs.captcha, {
+      this.widgetId = grecaptcha.render(this.$refs.captcha, {
         sitekey: '{{ $getSiteKey() }}',
+        ...@js(array_filter(["theme" => $getTheme(), "size" => $getSize()])),
         callback: (token) => {
           this.response = token
         },
@@ -36,6 +46,10 @@
           this.response = ''
         },
       })
+    },
+    renewToken() {
+      this.response = ''
+      grecaptcha.reset(this.widgetId)
     },
   }"
 >

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Ddr\FilamentCaptcha\Drivers;
 
 use Illuminate\Http\Client\{ConnectionException, Response};
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\{Http, Log};
+
+use function is_numeric;
 
 /**
  * Base for the providers that follow the "siteverify" protocol: the token is posted
@@ -24,6 +26,8 @@ abstract class SiteVerifyDriver extends CaptchaDriver
         $secret = $this->config['secret'] ?? null;
 
         if (! $secret) {
+            $this->warnAboutMissingSecret();
+
             return true;
         }
 
@@ -44,6 +48,29 @@ abstract class SiteVerifyDriver extends CaptchaDriver
     }
 
     /**
+     * An empty or malformed setting falls back to the default.
+     */
+    protected function numericSetting(string $key, float $default): float
+    {
+        $value = $this->config[$key] ?? null;
+
+        if (! is_numeric($value)) {
+            return $default;
+        }
+
+        return (float) $value;
+    }
+
+    private function warnAboutMissingSecret(): void
+    {
+        if (! app()->isProduction()) {
+            return;
+        }
+
+        Log::warning('The captcha is approving every token: the secret key is not configured.', ['driver' => static::class]);
+    }
+
+    /**
      * @throws ConnectionException
      */
     private function requestVerification(string $secret, string $token): Response
@@ -52,7 +79,7 @@ abstract class SiteVerifyDriver extends CaptchaDriver
         $verifyUrl = $this->config['verify_url'] ?? $this->defaultVerifyUrl();
 
         /** @var Response */
-        return Http::asForm()->post($verifyUrl, [
+        return Http::asForm()->timeout($this->numericSetting('timeout', 5))->post($verifyUrl, [
             'secret' => $secret,
             'response' => $token,
             'remoteip' => request()->ip(),

@@ -145,3 +145,31 @@ test('asks for the captcha instead of verifying an empty value', function (): vo
 
     Http::assertNothingSent();
 });
+
+test('runs the callback after verifying the token, approved or not', function (bool $approved): void {
+    Http::fake([
+        'hcaptcha.com/siteverify' => Http::response(['success' => $approved]),
+    ]);
+
+    $verifiedTokens = null;
+
+    $rule = new Captcha(afterVerification: function () use (&$verifiedTokens): void {
+        $verifiedTokens = Http::recorded()->count();
+    });
+
+    $rule->validate('captcha', 'any-token', fn (): null => null);
+
+    expect($verifiedTokens)->toBe(1);
+})->with([true, false]);
+
+test('does not run the callback when there is no token to verify', function (): void {
+    $wasCalled = false;
+
+    $rule = new Captcha(afterVerification: function () use (&$wasCalled): void {
+        $wasCalled = true;
+    });
+
+    $rule->validate('captcha', '', fn (): null => null);
+
+    expect($wasCalled)->toBeFalse();
+});

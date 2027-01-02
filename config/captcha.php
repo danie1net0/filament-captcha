@@ -16,6 +16,7 @@ return [
         'sitekey' => env('HCAPTCHA_SITEKEY'),
         'secret' => env('HCAPTCHA_SECRET'),
         'verify_url' => env('HCAPTCHA_VERIFY_URL', 'https://hcaptcha.com/siteverify'),
+        'timeout' => env('CAPTCHA_TIMEOUT', 5),
     ],
 
     /**
@@ -25,6 +26,7 @@ return [
         'sitekey' => env('RECAPTCHA_V2_SITEKEY'),
         'secret' => env('RECAPTCHA_V2_SECRET'),
         'verify_url' => 'https://www.google.com/recaptcha/api/siteverify',
+        'timeout' => env('CAPTCHA_TIMEOUT', 5),
     ],
 
     /**
@@ -34,7 +36,9 @@ return [
         'sitekey' => env('RECAPTCHA_V3_SITEKEY'),
         'secret' => env('RECAPTCHA_V3_SECRET'),
         'verify_url' => 'https://www.google.com/recaptcha/api/siteverify',
+        'timeout' => env('CAPTCHA_TIMEOUT', 5),
         'score' => env('RECAPTCHA_V3_SCORE', 0.5),
+        'action' => env('RECAPTCHA_V3_ACTION', 'submit'),
     ],
 
     /**
@@ -44,5 +48,6 @@ return [
         'sitekey' => env('TURNSTILE_SITEKEY'),
         'secret' => env('TURNSTILE_SECRET'),
         'verify_url' => env('TURNSTILE_VERIFY_URL', 'https://challenges.cloudflare.com/turnstile/v0/siteverify'),
+        'timeout' => env('CAPTCHA_TIMEOUT', 5),
     ],
 ];

@@ -26,6 +26,7 @@ abstract class TestCase extends Orchestra
 
     protected function defineEnvironment($app): void
     {
+        $app['config']->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
         $app['config']->set('captcha.driver', 'hcaptcha');
         $app['config']->set('captcha.hcaptcha.sitekey', 'test-site-key');
         $app['config']->set('captcha.hcaptcha.secret', 'test-secret-key');

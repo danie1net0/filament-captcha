@@ -1,8 +1,10 @@
 <div
   class="flex justify-center"
   wire:ignore
+  x-on:{{ $getTokenSpentEvent() }}.window="renewToken()"
   x-data="{
     response: $wire.$entangle('{{ $getStatePath() }}'),
+    widgetId: null,
     init() {
       if (typeof turnstile !== 'undefined') {
         this.renderCaptcha()
@@ -18,8 +20,9 @@
       document.head.appendChild(script)
     },
     renderCaptcha() {
-      turnstile.render(this.$refs.captcha, {
+      this.widgetId = turnstile.render(this.$refs.captcha, {
         sitekey: '{{ $getSiteKey() }}',
+        ...@js(array_filter(["theme" => $getTheme(), "size" => $getSize(), "language" => $getLanguage()])),
         callback: (token) => {
           this.response = token
         },
@@ -30,6 +33,10 @@
           this.response = ''
         },
       })
+    },
+    renewToken() {
+      this.response = ''
+      turnstile.reset(this.widgetId)
     },
   }"
 >
