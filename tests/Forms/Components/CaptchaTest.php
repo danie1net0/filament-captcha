@@ -9,6 +9,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Js;
 use Livewire\{Component, Livewire};
 
 test('component is required by default', function (): void {
@@ -172,4 +173,60 @@ test('renews the reCAPTCHA v3 token before it expires', function (): void {
     Livewire::test(CaptchaForm::class, ['driver' => 'recaptcha_v3'])
         ->assertSeeHtml('setInterval(() => this.renewToken(), 90000)')
         ->assertSeeHtml('clearInterval(this.renewalInterval)');
+});
+
+test('has no appearance of its own by default', function (): void {
+    $component = Captcha::make('captcha');
+
+    expect($component)
+        ->getTheme()->toBeNull()
+        ->getSize()->toBeNull()
+        ->getLanguage()->toBeNull();
+});
+
+test('accepts a fixed or a calculated appearance', function (string|Closure $theme, string|Closure $size, string|Closure $language): void {
+    $component = Captcha::make('captcha')->theme($theme)->size($size)->language($language);
+
+    expect($component)
+        ->getTheme()->toBe('dark')
+        ->getSize()->toBe('compact')
+        ->getLanguage()->toBe('pt-BR');
+})->with([
+    'fixed' => ['dark', 'compact', 'pt-BR'],
+    'calculated' => [fn (): Closure => fn (): string => 'dark', fn (): Closure => fn (): string => 'compact', fn (): Closure => fn (): string => 'pt-BR'],
+]);
+
+test('sends to the widget only the appearance that was set', function (string $driver, array $appearance, string $expected): void {
+    config()->set("captcha.{$driver}.sitekey", 'test-site-key');
+
+    Livewire::test(CaptchaForm::class, ['driver' => $driver, ...$appearance])->assertSeeHtml($expected);
+})->with([
+    'hcaptcha' => ['hcaptcha', ['theme' => 'dark', 'size' => 'compact', 'language' => 'pt'], '...' . Js::from(['theme' => 'dark', 'size' => 'compact', 'hl' => 'pt'])],
+    'hcaptcha without appearance' => ['hcaptcha', [], '...[]'],
+    'recaptcha v2' => ['recaptcha_v2', ['theme' => 'dark', 'size' => 'compact'], '...' . Js::from(['theme' => 'dark', 'size' => 'compact'])],
+    'recaptcha v2 language' => ['recaptcha_v2', ['language' => 'pt-BR'], "language: 'pt-BR'"],
+    'recaptcha v3 language' => ['recaptcha_v3', ['language' => 'pt-BR'], "language: 'pt-BR'"],
+    'turnstile' => ['turnstile', ['theme' => 'dark', 'language' => 'pt-BR'], '...' . Js::from(['theme' => 'dark', 'language' => 'pt-BR'])],
+]);
+
+test('fakes the verification in the forms', function (): void {
+    Http::fake();
+
+    Captcha::fake();
+
+    Livewire::test(CaptchaForm::class)
+        ->call('submit')
+        ->assertHasErrors('data.captcha')
+        ->set('data.captcha', 'any-token')
+        ->call('submit')
+        ->assertHasNoErrors();
+
+    Captcha::fake(approves: false);
+
+    Livewire::test(CaptchaForm::class)
+        ->set('data.captcha', 'any-token')
+        ->call('submit')
+        ->assertHasErrors('data.captcha');
+
+    Http::assertNothingSent();
 });

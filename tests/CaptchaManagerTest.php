@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Ddr\FilamentCaptcha\CaptchaManager;
-use Ddr\FilamentCaptcha\Drivers\{CaptchaDriver, HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
+use Ddr\FilamentCaptcha\Drivers\{CaptchaDriver, FakeDriver, HCaptchaDriver, RecaptchaV2Driver, RecaptchaV3Driver, TurnstileDriver};
 
 test('returns default driver when no name is provided', function (): void {
     config()->set('captcha.driver', 'hcaptcha');
@@ -86,4 +86,19 @@ test('replaces a built-in driver, even after it was created', function (): void 
     $manager->extend('hcaptcha', fn (array $config): CaptchaDriver => new TurnstileDriver($config));
 
     expect($manager->driver('hcaptcha'))->toBeInstanceOf(TurnstileDriver::class);
+});
+
+test('replaces every driver with the fake one', function (?string $name): void {
+    $manager = (new CaptchaManager())->extend('custom', fn (): CaptchaDriver => new TurnstileDriver([]));
+
+    $manager->driver('hcaptcha');
+
+    expect($manager->fake()->driver($name))->toBeInstanceOf(FakeDriver::class);
+})->with([null, 'hcaptcha', 'custom']);
+
+test('fakes an approval or a rejection', function (): void {
+    $manager = new CaptchaManager();
+
+    expect($manager->fake()->driver()->verify('any-token'))->toBeTrue()
+        ->and($manager->fake(approves: false)->driver()->verify('any-token'))->toBeFalse();
 });

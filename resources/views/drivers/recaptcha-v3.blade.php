@@ -5,6 +5,7 @@
     response: $wire.$entangle('{{ $getStatePath() }}'),
     siteKey: '{{ $getSiteKey() }}',
     action: '{{ $getDriver()->getAction() }}',
+    language: @js($getLanguage()),
     renewalInterval: null,
     init() {
       // The token expires in two minutes, before many visitors finish the form
@@ -18,8 +19,14 @@
         return
       }
 
+      const scriptUrl = new URL('{{ $getScriptUrl() }}', location.href)
+
+      if (this.language) {
+        scriptUrl.searchParams.set('hl', this.language)
+      }
+
       const script = document.createElement('script')
-      script.src = '{{ $getScriptUrl() }}'
+      script.src = scriptUrl.href
       script.async = true
       script.defer = true
       script.onload = () => {

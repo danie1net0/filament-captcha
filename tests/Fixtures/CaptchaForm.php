@@ -21,6 +21,12 @@ class CaptchaForm extends Component implements HasForms
 
     public string $driver = 'hcaptcha';
 
+    public ?string $theme = null;
+
+    public ?string $size = null;
+
+    public ?string $language = null;
+
     public function submit(): void
     {
         $this->form->getState();
@@ -35,7 +41,11 @@ class CaptchaForm extends Component implements HasForms
     protected function getFormSchema(): array
     {
         return [
-            Captcha::make('captcha')->driver($this->driver),
+            Captcha::make('captcha')
+                ->driver($this->driver)
+                ->theme($this->theme)
+                ->size($this->size)
+                ->language($this->language),
         ];
     }
 

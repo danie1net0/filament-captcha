@@ -117,6 +117,25 @@ Para usar um driver diferente do padrão:
 Captcha::make('captcha')->driver('recaptcha_v2')
 ```
 
+### Aparência
+
+```php
+Captcha::make('captcha')
+    ->theme('dark')
+    ->size('compact')
+    ->language('pt-BR')
+```
+
+Os valores vão para o provedor como estão, e cada método também aceita uma closure. O que você não definir segue o padrão do provedor.
+
+| Opção      | hCaptcha            | reCAPTCHA v2        | reCAPTCHA v3      | Turnstile                       |
+| ---------- | ------------------- | ------------------- | ----------------- | ------------------------------- |
+| `theme`    | `light`, `dark`     | `light`, `dark`     | -                 | `auto`, `light`, `dark`         |
+| `size`     | `normal`, `compact` | `normal`, `compact` | -                 | `normal`, `flexible`, `compact` |
+| `language` | ✅                  | ✅ Página inteira   | ✅ Página inteira | ✅                              |
+
+O Google define o idioma ao carregar o script, então o primeiro campo reCAPTCHA da página decide o idioma dos demais.
+
 ### Página de login personalizada
 
 Crie uma página de login que estenda a do Filament:
@@ -180,6 +199,23 @@ $request->validate([
 Os provedores aceitam cada token uma única vez. Depois de cada verificação, o campo obtém outro token, e o visitante pode enviar o formulário de novo: o hCaptcha e o reCAPTCHA v2 voltam a ficar desmarcados; o Turnstile e o reCAPTCHA v3 se renovam sozinhos. O token do reCAPTCHA v3, que vence em dois minutos, também é renovado enquanto a página está aberta.
 
 Views publicadas antes desse comportamento não renovam o token: publique-as de novo.
+
+### Testar os seus formulários
+
+`Captcha::fake()` substitui todos os drivers, e nenhuma requisição é enviada ao provedor. O campo continua obrigatório, e qualquer valor é aceito:
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+
+Captcha::fake();
+
+Livewire::test(Login::class)
+    ->fillForm(['email' => $user->email, 'password' => 'password', 'captcha' => 'any-token'])
+    ->call('authenticate')
+    ->assertHasNoFormErrors();
+```
+
+Use `Captcha::fake(approves: false)` para testar um captcha recusado. Para simular a regra de validação sem o campo, chame `resolve(CaptchaManager::class)->fake()`.
 
 ## Modo de desenvolvimento
 

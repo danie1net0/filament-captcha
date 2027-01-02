@@ -22,6 +22,7 @@
     renderCaptcha() {
       this.widgetId = hcaptcha.render(this.$refs.captcha, {
         sitekey: '{{ $getSiteKey() }}',
+        ...@js(array_filter(["theme" => $getTheme(), "size" => $getSize(), "hl" => $getLanguage()])),
         callback: (token) => {
           this.response = token
         },

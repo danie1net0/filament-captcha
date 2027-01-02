@@ -117,6 +117,25 @@ You can override the default driver:
 Captcha::make('captcha')->driver('recaptcha_v2')
 ```
 
+### Appearance
+
+```php
+Captcha::make('captcha')
+    ->theme('dark')
+    ->size('compact')
+    ->language('pt-BR')
+```
+
+The values go to the provider as they are, and each method also accepts a closure. Whatever you leave out follows the provider's default.
+
+| Option     | hCaptcha            | reCAPTCHA v2        | reCAPTCHA v3  | Turnstile                       |
+| ---------- | ------------------- | ------------------- | ------------- | ------------------------------- |
+| `theme`    | `light`, `dark`     | `light`, `dark`     | -             | `auto`, `light`, `dark`         |
+| `size`     | `normal`, `compact` | `normal`, `compact` | -             | `normal`, `flexible`, `compact` |
+| `language` | ✅                  | ✅ Whole page       | ✅ Whole page | ✅                              |
+
+Google sets the language when its script loads, so the first reCAPTCHA field of the page decides it for the others.
+
 ### Custom Login Page
 
 Create a custom login page extending Filament's base login:
@@ -180,6 +199,23 @@ $request->validate([
 Providers accept each token only once. After every verification, the field gets another token, so the visitor can submit the form again: hCaptcha and reCAPTCHA v2 go back to the unchecked state, while Turnstile and reCAPTCHA v3 renew on their own. The reCAPTCHA v3 token, which expires in two minutes, is also renewed while the page is open.
 
 Views published before this behavior existed do not renew the token: publish them again.
+
+### Testing Your Forms
+
+`Captcha::fake()` replaces every driver, so no request is sent to the provider. The field is still required, and any value passes:
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+
+Captcha::fake();
+
+Livewire::test(Login::class)
+    ->fillForm(['email' => $user->email, 'password' => 'password', 'captcha' => 'any-token'])
+    ->call('authenticate')
+    ->assertHasNoFormErrors();
+```
+
+Use `Captcha::fake(approves: false)` to test a rejected captcha. To fake the validation rule without the field, call `resolve(CaptchaManager::class)->fake()`.
 
 ## Development Mode
 

@@ -22,6 +22,7 @@
     renderCaptcha() {
       this.widgetId = turnstile.render(this.$refs.captcha, {
         sitekey: '{{ $getSiteKey() }}',
+        ...@js(array_filter(["theme" => $getTheme(), "size" => $getSize(), "language" => $getLanguage()])),
         callback: (token) => {
           this.response = token
         },
