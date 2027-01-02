@@ -1,0 +1,33 @@
+---
+title: Elegir un proveedor
+description: Compara hCaptcha, reCAPTCHA v2, reCAPTCHA v3 y Turnstile por lo que hace el visitante y por sus planes gratuitos.
+---
+
+# Elegir un proveedor
+
+Los cuatro funcionan con el mismo campo, así que puedes empezar con uno y cambiar después en el archivo `.env`.
+
+|                       | hCaptcha                 | reCAPTCHA v2                 | reCAPTCHA v3                 | Turnstile                             |
+| --------------------- | ------------------------ | ---------------------------- | ---------------------------- | ------------------------------------- |
+| El visitante          | Marca una casilla        | Marca una casilla            | No hace nada                 | Por lo general, no hace nada          |
+| Desafíos de imágenes  | Sí                       | Sí                           | No                           | No                                    |
+| Resultado             | Aprueba o rechaza        | Aprueba o rechaza            | Puntuación de 0.0 a 1.0      | Aprueba o rechaza                     |
+| Funciona en localhost | Con una entrada en hosts | Si lo permites               | Si lo permites               | Si lo permites                        |
+| Claves de prueba      | Sí                       | Sí                           | No                           | Sí                                    |
+| Plan gratuito         | Plan Basic               | 10 000 comprobaciones al mes | 10 000 comprobaciones al mes | Comprobaciones ilimitadas, 20 widgets |
+
+El límite de reCAPTCHA suma la v2 y la v3, en todos los sitios de la organización. Los planes cambian: consulta las páginas de [hCaptcha](https://www.hcaptcha.com/pricing), [Google](https://docs.cloud.google.com/recaptcha/docs/compare-tiers) y [Cloudflare](https://developers.cloudflare.com/turnstile/plans/) antes de decidir. Esta tabla se revisó en enero de 2027.
+
+## Cuál te conviene
+
+- **Quieres molestar lo mínimo:** Turnstile. La mayoría de los visitantes ve una animación corta y sigue.
+- **Quieres una verificación visible:** hCaptcha o reCAPTCHA v2. Los dos muestran una casilla y pueden pedir un desafío de imágenes.
+- **Quieres decidir por puntuación:** reCAPTCHA v3. Eliges la puntuación mínima y aceptas que un visitante real con puntuación baja no reciba un desafío para demostrar que es una persona.
+
+## Usar más de uno
+
+El proveedor del archivo `.env` es el predeterminado. Un campo puede usar otro, siempre que sus claves también estén configuradas:
+
+```php
+Captcha::make('captcha')->driver('turnstile'),
+```

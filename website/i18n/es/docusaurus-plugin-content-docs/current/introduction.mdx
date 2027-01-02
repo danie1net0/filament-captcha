@@ -1,0 +1,33 @@
+---
+title: Introducción
+description: Qué hace Filament Captcha, qué proveedores admite y qué requiere.
+---
+
+# Introducción
+
+Filament Captcha añade un campo de captcha a los formularios de Filament. Admite cuatro proveedores: [hCaptcha](./providers/hcaptcha.mdx), [reCAPTCHA v2](./providers/recaptcha-v2.mdx), [reCAPTCHA v3](./providers/recaptcha-v3.mdx) y [Cloudflare Turnstile](./providers/turnstile.mdx).
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+
+Captcha::make('captcha'),
+```
+
+El campo muestra el widget, comprueba el token en el servidor durante la validación y pide un token nuevo después de cada intento. El proveedor se elige en el archivo `.env`, así que el formulario no cambia cuando cambia el proveedor.
+
+## Requisitos
+
+| Dependencia | Versiones       |
+| ----------- | --------------- |
+| PHP         | 8.3 o posterior |
+| Laravel     | 12.21+ o 13     |
+| Filament    | 3, 4 o 5        |
+
+Los proyectos en PHP 8.2 o Laravel 11 pueden quedarse en la versión 1.1, a partir de la 1.1.4. Consulta [Actualización](./upgrading.mdx#projects-on-php-82-or-laravel-11).
+
+## Siguientes pasos
+
+- [Primeros pasos](./getting-started.mdx) instala el paquete y protege un primer formulario.
+- [Elegir un proveedor](./providers/choosing.mdx) compara lo que ve el visitante y los planes gratuitos.
+- [Inicio de sesión y registro](./usage/login-and-registration.mdx) trae las páginas completas para cada versión de Filament.
+- [Pruebas](./usage/testing.mdx) muestra cómo probar tus formularios sin llamar al proveedor.

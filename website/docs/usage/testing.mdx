@@ -1,0 +1,69 @@
+---
+title: Testing your forms
+sidebar_label: Testing
+description: Test forms with a captcha without calling the provider, using Captcha::fake().
+---
+
+# Testing your forms
+
+`Captcha::fake()` replaces every provider, so your tests send no request and need no keys:
+
+```php
+use App\Filament\Pages\Auth\Login;
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Livewire\Livewire;
+
+it('signs in', function () {
+    $user = User::factory()->create();
+
+    // highlight-next-line
+    Captcha::fake();
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => $user->email,
+            'password' => 'password',
+            'captcha' => 'any-token',
+        ])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+});
+```
+
+The field stays visible and required, as in production. Any filled value passes.
+
+## A rejected captcha
+
+```php
+it('rejects a failed captcha', function () {
+    // highlight-next-line
+    Captcha::fake(approves: false);
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'ana@example.com',
+            'password' => 'password',
+            'captcha' => 'any-token',
+        ])
+        ->call('authenticate')
+        ->assertHasFormErrors(['captcha']);
+});
+```
+
+## Only the validation rule
+
+To fake the rule without using the field, call the manager:
+
+```php
+use Ddr\FilamentCaptcha\CaptchaManager;
+
+resolve(CaptchaManager::class)->fake();
+```
+
+## Tests that are not about the captcha
+
+With no keys in `phpunit.xml` or `.env.testing`, the field is hidden and the other tests of the form do not need to know about it.
+
+## Browser tests
+
+`Captcha::fake()` only reaches the process of the test. In Dusk or Playwright, leave the keys out of the test environment or use the test keys of the provider: [hCaptcha](../providers/hcaptcha.mdx#test-keys), [reCAPTCHA v2](../providers/recaptcha-v2.mdx#test-keys) or [Turnstile](../providers/turnstile.mdx#test-keys).

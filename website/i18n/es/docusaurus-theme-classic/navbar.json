@@ -1,0 +1,26 @@
+{
+  "title": {
+    "message": "Filament Captcha",
+    "description": "The title in the navbar"
+  },
+  "item.label.Docs": {
+    "message": "Documentación",
+    "description": "Navbar item with label Docs"
+  },
+  "item.label.Providers": {
+    "message": "Proveedores",
+    "description": "Navbar item with label Providers"
+  },
+  "item.label.Upgrading": {
+    "message": "Actualización",
+    "description": "Navbar item with label Upgrading"
+  },
+  "item.label.Packagist": {
+    "message": "Packagist",
+    "description": "Navbar item with label Packagist"
+  },
+  "item.label.GitHub": {
+    "message": "GitHub",
+    "description": "Navbar item with label GitHub"
+  }
+}

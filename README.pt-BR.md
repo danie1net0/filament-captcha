@@ -10,6 +10,8 @@
 
 Captcha para formulários do Filament com vários provedores: hCaptcha, reCAPTCHA v2, reCAPTCHA v3 e Cloudflare Turnstile.
 
+📖 **[Leia a documentação](https://danie1net0.github.io/filament-captcha/pt-BR/)**
+
 ## Recursos
 
 - 🔒 Vários provedores de captcha (hCaptcha, reCAPTCHA v2, reCAPTCHA v3, Turnstile)
@@ -322,13 +324,14 @@ Para obter outro token depois de cada verificação, escute o evento do campo na
 
 ## Comparação entre provedores
 
-| Característica       | hCaptcha            | reCAPTCHA v2          | reCAPTCHA v3          | Turnstile      |
-| -------------------- | ------------------- | --------------------- | --------------------- | -------------- |
-| Foco em privacidade  | ✅                  | ❌                    | ❌                    | ✅             |
-| Interação do usuário | ✅ Caixa de seleção | ✅ Caixa de seleção   | ❌ Invisível          | ⚡ Inteligente |
-| Por pontuação        | ❌                  | ❌                    | ✅                    | ❌             |
-| Plano gratuito       | ✅ Ilimitado        | ✅ 1M/mês             | ✅ 1M/mês             | ✅ Ilimitado   |
-| Conforme o GDPR      | ✅                  | ⚠️ Exige configuração | ⚠️ Exige configuração | ✅             |
+| Característica       | hCaptcha         | reCAPTCHA v2            | reCAPTCHA v3            | Turnstile                           |
+| -------------------- | ---------------- | ----------------------- | ----------------------- | ----------------------------------- |
+| Interação do usuário | Caixa de seleção | Caixa de seleção        | Nenhuma                 | Em geral, nenhuma                   |
+| Desafio de imagens   | Sim              | Sim                     | Não                     | Não                                 |
+| Por pontuação        | Não              | Não                     | Sim                     | Não                                 |
+| Plano gratuito       | Plano Basic      | 10.000 conferências/mês | 10.000 conferências/mês | Conferências ilimitadas, 20 widgets |
+
+O limite do reCAPTCHA soma a v2 e a v3, na organização toda. Os planos mudam: [Escolher um provedor](https://danie1net0.github.io/filament-captcha/pt-BR/docs/providers/choosing) aponta para a página de cada um.
 
 ## Testes
 

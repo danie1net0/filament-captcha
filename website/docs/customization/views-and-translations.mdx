@@ -1,0 +1,55 @@
+---
+title: Views, translations and configuration
+sidebar_label: Views and translations
+description: Publish and change the views, messages and configuration of the package.
+---
+
+# Views, translations and configuration
+
+Publish only what you need to change. What is not published keeps receiving the fixes of the package.
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-config"
+```
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-views"
+```
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-translations"
+```
+
+## Messages
+
+The package has two messages, in English, Spanish and Portuguese. After publishing, they are in `lang/vendor/filament-captcha/{locale}/messages.php`:
+
+```php title="lang/vendor/filament-captcha/en/messages.php"
+return [
+    'required' => 'Please complete the captcha.',
+    'failed' => 'Captcha verification failed. Please try again.',
+];
+```
+
+To add a language, create the folder of its locale with the same file.
+
+## Views
+
+The views go to `resources/views/vendor/filament-captcha/`:
+
+| File                                 | Content                          |
+| ------------------------------------ | -------------------------------- |
+| `forms/components/captcha.blade.php` | The field around the widget      |
+| `drivers/hcaptcha.blade.php`         | The hCaptcha widget              |
+| `drivers/recaptcha-v2.blade.php`     | The reCAPTCHA v2 widget          |
+| `drivers/recaptcha-v3.blade.php`     | The reCAPTCHA v3 script          |
+| `drivers/turnstile.blade.php`        | The Turnstile widget             |
+| `drivers/fake.blade.php`             | Empty, used by `Captcha::fake()` |
+
+Delete the files you did not change, so that Laravel goes back to the ones in the package.
+
+:::warning
+A published view does not change when the package is updated. After an update, compare yours with the new one, or the field may lose a fix. Views published before version 1.4, for example, do not [renew the token](../reference/how-it-works.mdx#token-renewal).
+:::
+
+Before publishing a view to change colors, size or language, see [Appearance](../usage/appearance.mdx): there are methods for that.

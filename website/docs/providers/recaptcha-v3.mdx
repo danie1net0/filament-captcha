@@ -1,0 +1,61 @@
+---
+title: reCAPTCHA v3
+description: Keys, minimum score, action and security policy for Google reCAPTCHA v3.
+---
+
+# reCAPTCHA v3
+
+reCAPTCHA v3 has no widget in the form. Google watches the visit and gives it a score, from 0.0 (likely a bot) to 1.0 (likely a person). The field accepts the visit when the score reaches the minimum you set.
+
+## Set up
+
+1. Register the site in the [reCAPTCHA console](https://www.google.com/recaptcha/admin) and choose the **v3** type.
+2. Add your domains, and `localhost` on a key used only for development.
+3. Add both keys to the `.env` file:
+
+```ini title=".env"
+CAPTCHA_DRIVER=recaptcha_v3
+RECAPTCHA_V3_SITEKEY=your-site-key
+RECAPTCHA_V3_SECRET=your-secret-key
+RECAPTCHA_V3_SCORE=0.5
+```
+
+Since nothing appears in the form, hide the label as well:
+
+```php
+Captcha::make('captcha')->hiddenLabel(),
+```
+
+## Minimum score
+
+`RECAPTCHA_V3_SCORE` goes from 0.0 to 1.0, and the default is 0.5. A higher value blocks more bots and also more people. Start with the default, look at the scores of your site in the reCAPTCHA console, and adjust from there.
+
+Write the number with a decimal point. An empty or invalid value, such as `0,5`, falls back to 0.5.
+
+:::note
+A visitor below the minimum score cannot prove to be a person: trying again only brings another score. If that happens often, lower the minimum or use a provider with a challenge.
+:::
+
+## Action
+
+Google ties each token to an action name. The field asks for the token with the action `submit` and rejects a token that comes back with another one, so a token obtained in another part of the site does not work in the form.
+
+To use another name, with letters, numbers, slashes and underscores:
+
+```ini title=".env"
+RECAPTCHA_V3_ACTION=login
+```
+
+If you [published the view](../customization/views-and-translations.mdx) and changed the action in it, set the same name here.
+
+## Renewal
+
+The token expires in two minutes, which is less than many people take to fill in a form. The field asks for another one every 90 seconds while the page is open, and after each submission.
+
+## Language
+
+`->language('pt-BR')` changes the language of the badge. Theme and size have no effect, since there is no widget.
+
+## Content Security Policy
+
+The values are the same as in [reCAPTCHA v2](./recaptcha-v2.mdx#content-security-policy).

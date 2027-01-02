@@ -1,0 +1,67 @@
+---
+title: Troubleshooting
+description: Causes and solutions for the most common problems with the captcha field.
+---
+
+# Troubleshooting
+
+## The field does not appear
+
+The provider in use has no site key. Check that:
+
+- `CAPTCHA_DRIVER` has the provider whose keys you set. Without it, the package uses `hcaptcha`.
+- The variable name is right: `RECAPTCHA_V2_SITEKEY` and `RECAPTCHA_V3_SITEKEY` are different.
+- The configuration is not cached with old values. Run `php artisan config:clear`.
+
+With reCAPTCHA v3, no widget appears in the form. Look for the reCAPTCHA badge in the corner of the page.
+
+## The widget area is empty or shows an error
+
+Open the browser console. The usual causes are:
+
+- **Domain not allowed:** add the domain to the key in the dashboard of the provider. hCaptcha does not accept `localhost`; see [Local development](./providers/hcaptcha.mdx#local-development).
+- **Key of another type:** keys of reCAPTCHA v2 and v3 are not interchangeable.
+- **Content Security Policy:** the page of each provider lists the addresses to allow.
+- **Extension:** some privacy extensions block captcha scripts.
+
+## "Captcha verification failed" on every attempt
+
+- **Wrong secret key:** check that it belongs to the same account and the same site as the site key.
+- **The server cannot reach the provider:** look for a connection exception in your error log. If the network is slow, raise `CAPTCHA_TIMEOUT`.
+- **reCAPTCHA v3 score:** lower `RECAPTCHA_V3_SCORE` for a test. If it passes, the score was the cause.
+- **reCAPTCHA v3 action:** if you changed the action in a published view, set the same name in `RECAPTCHA_V3_ACTION`.
+
+## It fails only on the second attempt
+
+The token was not renewed. Views published before version 1.4 do not do it: [publish them again](./customization/views-and-translations.mdx#views), or delete them if you changed nothing. In a view of your own, listen to the [renewal event](./customization/custom-drivers.mdx#4-write-the-view).
+
+## Users with multi-factor authentication cannot sign in
+
+Hide the captcha in the second step of the login. See [Multi-factor authentication](./usage/login-and-registration.mdx#multi-factor-authentication).
+
+## The log says the captcha is approving every token
+
+The secret key is missing in production. The widget appears, but nothing is checked. Set the secret key of the provider and, if the configuration is cached, run `php artisan config:cache`.
+
+## reCAPTCHA tests fail after updating to 1.4
+
+Tests that fake the answer of Google with `Http::fake()` need the action in the answer:
+
+```php
+Http::fake([
+    'www.google.com/recaptcha/api/siteverify' => Http::response([
+        'success' => true,
+        'score' => 0.9,
+        // highlight-next-line
+        'action' => 'submit',
+    ]),
+]);
+```
+
+[`Captcha::fake()`](./usage/testing.mdx) does the same without depending on the answer of the provider.
+
+## Still stuck?
+
+Open an [issue on GitHub](https://github.com/danie1net0/filament-captcha/issues) with the versions of PHP, Laravel, Filament and the package, and the provider in use. Leave the secret key out.
+
+To report a security problem, do not open an issue: write to the author, at the address in the [`composer.json`](https://github.com/danie1net0/filament-captcha/blob/master/composer.json) of the package.

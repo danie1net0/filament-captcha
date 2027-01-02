@@ -1,0 +1,56 @@
+---
+title: reCAPTCHA v2
+description: Keys, options, test keys and security policy for Google reCAPTCHA v2.
+---
+
+# reCAPTCHA v2
+
+reCAPTCHA v2 shows the "I'm not a robot" checkbox and, when in doubt, an image challenge.
+
+## Set up
+
+1. Register the site in the [reCAPTCHA console](https://www.google.com/recaptcha/admin) and choose the **v2 checkbox** type.
+2. Add your domains, and `localhost` on a key used only for development.
+3. Add both keys to the `.env` file:
+
+```ini title=".env"
+CAPTCHA_DRIVER=recaptcha_v2
+RECAPTCHA_V2_SITEKEY=your-site-key
+RECAPTCHA_V2_SECRET=your-secret-key
+```
+
+Keys of v3, or of the invisible v2, do not work with this driver.
+
+## Appearance
+
+```php
+Captcha::make('captcha')
+    ->theme('dark')
+    ->size('compact')
+    ->language('pt-BR'),
+```
+
+The theme is `light` or `dark`, and the size is `normal` or `compact`. Google sets the language once, when its script loads, so the first reCAPTCHA field of the page decides it for the others. See the [language codes](https://developers.google.com/recaptcha/docs/language).
+
+## Test keys
+
+Google publishes keys that always pass. The widget shows a warning, so they are not mistaken for real ones:
+
+```ini title=".env"
+RECAPTCHA_V2_SITEKEY=6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI
+RECAPTCHA_V2_SECRET=6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe
+```
+
+:::danger
+Test keys give no protection. Keep them out of production.
+:::
+
+## Content Security Policy
+
+If your application sends a Content Security Policy, add:
+
+| Directive     | Values                                                                        |
+| ------------- | ----------------------------------------------------------------------------- |
+| `script-src`  | `https://www.google.com/recaptcha/` `https://www.gstatic.com/recaptcha/`      |
+| `frame-src`   | `https://www.google.com/recaptcha/` `https://recaptcha.google.com/recaptcha/` |
+| `connect-src` | `https://www.google.com/recaptcha/`                                           |

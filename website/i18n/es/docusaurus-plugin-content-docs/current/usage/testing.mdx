@@ -1,0 +1,69 @@
+---
+title: Probar tus formularios
+sidebar_label: Pruebas
+description: Prueba formularios con captcha sin llamar al proveedor, con Captcha::fake().
+---
+
+# Probar tus formularios
+
+`Captcha::fake()` reemplaza todos los proveedores, así que tus pruebas no envían peticiones ni necesitan claves:
+
+```php
+use App\Filament\Pages\Auth\Login;
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+use Livewire\Livewire;
+
+it('signs in', function () {
+    $user = User::factory()->create();
+
+    // highlight-next-line
+    Captcha::fake();
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => $user->email,
+            'password' => 'password',
+            'captcha' => 'any-token',
+        ])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+});
+```
+
+El campo sigue visible y obligatorio, como en producción. Cualquier valor pasa, si no está vacío.
+
+## Un captcha rechazado
+
+```php
+it('rejects a failed captcha', function () {
+    // highlight-next-line
+    Captcha::fake(approves: false);
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'ana@example.com',
+            'password' => 'password',
+            'captcha' => 'any-token',
+        ])
+        ->call('authenticate')
+        ->assertHasFormErrors(['captcha']);
+});
+```
+
+## Solo la regla de validación
+
+Para simular la regla sin usar el campo, llama al gestor:
+
+```php
+use Ddr\FilamentCaptcha\CaptchaManager;
+
+resolve(CaptchaManager::class)->fake();
+```
+
+## Pruebas que no tratan del captcha
+
+Sin claves en `phpunit.xml` o `.env.testing`, el campo está oculto y las demás pruebas del formulario no necesitan saber de él.
+
+## Pruebas de navegador
+
+`Captcha::fake()` solo alcanza al proceso de la prueba. En Dusk o Playwright, deja las claves fuera del entorno de pruebas o usa las claves de prueba del proveedor: [hCaptcha](../providers/hcaptcha.mdx#test-keys), [reCAPTCHA v2](../providers/recaptcha-v2.mdx#test-keys) o [Turnstile](../providers/turnstile.mdx#test-keys).

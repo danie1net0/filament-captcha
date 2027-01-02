@@ -1,0 +1,49 @@
+---
+title: The validation rule
+description: Check a captcha token outside Filament, in a controller or a form request.
+---
+
+# The validation rule
+
+The field uses a validation rule that also works outside Filament, in a controller, a form request or a Livewire component of your own:
+
+```php
+use Ddr\FilamentCaptcha\Rules\Captcha;
+
+$request->validate([
+    'captcha' => ['required', new Captcha()],
+]);
+```
+
+Without an argument, the rule uses the provider in `CAPTCHA_DRIVER`. To use another one:
+
+```php
+new Captcha('turnstile')
+```
+
+Outside the field, rendering the widget and sending the token is up to your page.
+
+:::note
+Keep `required` in the list. Laravel skips custom rules when the value is missing, so without it a request with no token would pass.
+:::
+
+`required` also applies when no site key is set. If a form must work without keys, add the rules only when there is one:
+
+```php
+use Illuminate\Validation\Rule;
+
+$rules = [
+    'captcha' => [
+        Rule::requiredIf(config('captcha.hcaptcha.sitekey') !== null),
+        new Captcha('hcaptcha'),
+    ],
+];
+```
+
+## Running something after the check
+
+The second argument is a closure called after the token is checked, whether it was accepted or not. At that point the token can no longer be used, so it is the moment to ask for another one:
+
+```php
+new Captcha('hcaptcha', fn () => $this->dispatch('renew-captcha'))
+```

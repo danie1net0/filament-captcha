@@ -1,0 +1,44 @@
+---
+title: The form field
+description: How the captcha field behaves in Filament forms and how to choose its provider.
+---
+
+# The form field
+
+```php
+use Ddr\FilamentCaptcha\Forms\Components\Captcha;
+
+Captcha::make('captcha')
+    ->hiddenLabel(),
+```
+
+It extends the Filament `Field` class, so the usual methods work: `label()`, `helperText()`, `columnSpanFull()`, `hidden()` and others.
+
+## What it already does
+
+- **Required:** you do not need `->required()`. The field requires a token whenever the provider has a site key.
+- **Hidden without keys:** with no site key, the field does not appear and is not validated.
+- **Out of the saved data:** the token is validated but not returned by `getState()`, so it never reaches your model.
+- **Renewed after each attempt:** a provider accepts each token only once. After checking it, the field asks for another. See [How it works](../reference/how-it-works.mdx#token-renewal).
+
+## Choosing the provider of a field
+
+Without `driver()`, the field uses the provider in `CAPTCHA_DRIVER`. To use another one:
+
+```php
+Captcha::make('captcha')->driver('recaptcha_v2'),
+```
+
+The names are `hcaptcha`, `recaptcha_v2`, `recaptcha_v3` and `turnstile`, plus the ones you [register yourself](../customization/custom-drivers.mdx).
+
+## Showing it only when needed
+
+Any Filament condition works. This field appears only to visitors who are not signed in:
+
+```php
+Captcha::make('captcha')->hidden(fn (): bool => auth()->check()),
+```
+
+:::note
+`visible()` replaces the rule that hides the field when there is no site key. Prefer `hidden()`, which is checked along with it.
+:::

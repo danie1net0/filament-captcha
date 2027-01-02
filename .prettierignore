@@ -4,6 +4,8 @@
 
 # Build artifacts
 /public/build
+/website/build
+/website/.docusaurus
 /public/hot
 /public/storage
 /storage/*.key

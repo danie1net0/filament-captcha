@@ -1,0 +1,50 @@
+---
+title: Cloudflare Turnstile
+sidebar_label: Turnstile
+description: Chaves, opções, chaves de teste e política de segurança do Cloudflare Turnstile.
+---
+
+# Cloudflare Turnstile
+
+O Turnstile verifica o navegador sozinho. A maioria dos visitantes só vê a confirmação do widget, e alguns precisam clicar nele. Não há desafio de imagens. O site não precisa estar atrás da Cloudflare.
+
+## Configurar
+
+1. Crie um widget no [painel do Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) e inclua os seus domínios.
+2. Coloque as duas chaves no arquivo `.env`:
+
+```ini title=".env"
+CAPTCHA_DRIVER=turnstile
+TURNSTILE_SITEKEY=sua-site-key
+TURNSTILE_SECRET=sua-secret-key
+```
+
+## Aparência
+
+```php
+Captcha::make('captcha')
+    ->theme('auto')
+    ->size('flexible')
+    ->language('pt-BR'),
+```
+
+O tema é `auto`, `light` ou `dark`, e o tamanho é `normal`, `flexible` ou `compact`. O tamanho `flexible` acompanha a largura do formulário. Veja os [códigos de idioma](https://developers.cloudflare.com/turnstile/reference/supported-languages/).
+
+## Chaves de teste {/* #test-keys */}
+
+A Cloudflare publica chaves para cada situação, e elas funcionam em qualquer domínio, inclusive `localhost`:
+
+| Site key                   | Secret key                            | Resultado                               |
+| -------------------------- | ------------------------------------- | --------------------------------------- |
+| `1x00000000000000000000AA` | `1x0000000000000000000000000000000AA` | Sempre aprova                           |
+| `2x00000000000000000000AB` | `2x0000000000000000000000000000000AA` | Sempre recusa                           |
+| `1x00000000000000000000AA` | `3x0000000000000000000000000000000AA` | Recusa no servidor, como token já usado |
+| `3x00000000000000000000FF` | `1x0000000000000000000000000000000AA` | Pede um clique e depois aprova          |
+
+:::danger
+Chaves de teste não protegem nada. Não use em produção.
+:::
+
+## Content Security Policy
+
+Se a sua aplicação envia uma Content Security Policy, inclua `https://challenges.cloudflare.com` em `script-src` e `frame-src`.

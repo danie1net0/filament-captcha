@@ -1,0 +1,46 @@
+{
+  "link.title.Docs": {
+    "message": "Documentación",
+    "description": "The title of the footer links column with title=Docs in the footer"
+  },
+  "link.title.Project": {
+    "message": "Proyecto",
+    "description": "The title of the footer links column with title=Project in the footer"
+  },
+  "link.item.label.Getting started": {
+    "message": "Primeros pasos",
+    "description": "The label of footer link with label=Getting started linking to /docs/getting-started"
+  },
+  "link.item.label.Configuration": {
+    "message": "Configuración",
+    "description": "The label of footer link with label=Configuration linking to /docs/reference/configuration"
+  },
+  "link.item.label.Testing": {
+    "message": "Pruebas",
+    "description": "The label of footer link with label=Testing linking to /docs/usage/testing"
+  },
+  "link.item.label.Troubleshooting": {
+    "message": "Solución de problemas",
+    "description": "The label of footer link with label=Troubleshooting linking to /docs/troubleshooting"
+  },
+  "link.item.label.GitHub": {
+    "message": "GitHub",
+    "description": "The label of footer link with label=GitHub linking to https://github.com/danie1net0/filament-captcha"
+  },
+  "link.item.label.Packagist": {
+    "message": "Packagist",
+    "description": "The label of footer link with label=Packagist linking to https://packagist.org/packages/ddr/filament-captcha"
+  },
+  "link.item.label.Changelog": {
+    "message": "Changelog",
+    "description": "The label of footer link with label=Changelog linking to https://github.com/danie1net0/filament-captcha/blob/master/CHANGELOG.md"
+  },
+  "link.item.label.Issues": {
+    "message": "Issues",
+    "description": "The label of footer link with label=Issues linking to https://github.com/danie1net0/filament-captcha/issues"
+  },
+  "copyright": {
+    "message": "Licencia MIT. Creado por Daniel Neto.",
+    "description": "The footer copyright"
+  }
+}

@@ -1,0 +1,55 @@
+---
+title: Vistas, traducciones y configuración
+sidebar_label: Vistas y traducciones
+description: Publica y cambia las vistas, los mensajes y la configuración del paquete.
+---
+
+# Vistas, traducciones y configuración
+
+Publica solo lo que necesitas cambiar. Lo que no se publica sigue recibiendo las correcciones del paquete.
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-config"
+```
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-views"
+```
+
+```bash
+php artisan vendor:publish --tag="filament-captcha-translations"
+```
+
+## Mensajes
+
+El paquete tiene dos mensajes, en inglés, español y portugués. Después de publicarlos, están en `lang/vendor/filament-captcha/{locale}/messages.php`:
+
+```php title="lang/vendor/filament-captcha/es/messages.php"
+return [
+    'required' => 'Por favor, complete el captcha.',
+    'failed' => 'La verificación del captcha falló. Inténtalo de nuevo.',
+];
+```
+
+Para añadir un idioma, crea la carpeta de su locale con el mismo archivo.
+
+## Vistas {/* #views */}
+
+Las vistas van a `resources/views/vendor/filament-captcha/`:
+
+| Archivo                              | Contenido                       |
+| ------------------------------------ | ------------------------------- |
+| `forms/components/captcha.blade.php` | El campo que rodea al widget    |
+| `drivers/hcaptcha.blade.php`         | El widget de hCaptcha           |
+| `drivers/recaptcha-v2.blade.php`     | El widget de reCAPTCHA v2       |
+| `drivers/recaptcha-v3.blade.php`     | El script de reCAPTCHA v3       |
+| `drivers/turnstile.blade.php`        | El widget de Turnstile          |
+| `drivers/fake.blade.php`             | Vacía, la usa `Captcha::fake()` |
+
+Borra los archivos que no cambiaste, para que Laravel vuelva a usar los del paquete.
+
+:::warning
+Una vista publicada no cambia cuando el paquete se actualiza. Después de actualizar, compara la tuya con la nueva, o el campo puede perder una corrección. Las vistas publicadas antes de la versión 1.4, por ejemplo, no [renuevan el token](../reference/how-it-works.mdx#token-renewal).
+:::
+
+Antes de publicar una vista para cambiar colores, tamaño o idioma, consulta [Apariencia](../usage/appearance.mdx): hay métodos para eso.
